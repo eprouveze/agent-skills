@@ -28,23 +28,32 @@ git もキーも不要です。一部のスキルは追加のツール・キー�
 
 | スキル | 何をするか |
 | --- | --- |
+| `ai-native-check` | 4 段階・12 の質問からなる「AI ネイティブ仕事術」をタスク開始前に実行。 |
+| `auto-validate` | ゲート先行ビルド。実装前に完了条件テストを書き、通るまでループ検証。 |
 | `battle` | 同じコーディング課題で AI モデルの組み合わせをベンチマーク。単体＋ペア＋順位表。 |
 | `brief` | プロジェクト把握型のセッション・ブリーフィング。intel・決定事項・保留事項を読み込む。 |
 | `codex-write` | 重いコード生成を Codex CLI に委譲し、Claude が指揮・レビュー。 |
 | `council` | 5 モデルによる戦略アドバイザリー。役割固定の座席＋統合パス。 |
 | `crawl` | 階層型 Web フェッチャー → クリーンな Markdown。直接取得（設定不要）＋任意で Cloudflare。 |
 | `deslop` | 文章から「AI っぽさ」22 パターンを除去（ダッシュ多用、きれいすぎる締めなど）。 |
+| `dev` | `docs/plans/<slug>.state.json` で管理する 7 段階の統一開発ライフサイクル。 |
+| `evaluate-implementation` | 実装差分・コードを仕様書と突き合わせ、配線・テスト・忠実度を採点。 |
 | `evaluate-plan` | 実装計画を要件と突き合わせるカバレッジ・チェック。 |
+| `fusion` | 2 モデルの出力を「合意 / 分岐 / 却下」に統合（勝敗は決めない）。 |
 | [`interactive-workshop-builder`](skills/interactive-workshop-builder/SKILL.md) | 資料の参照、会議中の意思決定、共有用議事録の出力を行うブラウザー画面を作成。 |
 | `keyword-research` | Google トレンドの関心度＋関連クエリ。SEO・コンテンツ優先度づけ用。 |
 | `mode` | 委譲対応スキルの単一 LLM / マルチ LLM ルーティングを切り替え。 |
 | `model-scan` | プロバイダ API とドキュメントを走査し、モデル表を最新に保つ。 |
 | `namecheap` | Namecheap の XML API 経由のドメイン管理（確認・登録・DNS・移管・更新）。 |
 | `pair-session` | AI ペアプログラミング。Claude が構築し、第 2 のモデルが助言。3 スタイル。 |
+| `perf-loop` | 計測 → 1 箇所だけ変更 → 再計測 → 採用/差し戻し を徹底する最適化ループ。 |
 | `plan` | リサーチ先行の計画立案。並列サブエージェントが調査し、計画書を作成。 |
 | `salesforce-reports` | Analytics REST API ＋ `sf` CLI 経由で Salesforce レポートを作成・複製・実行・削除。 |
 | `second-opinion` | Codex CLI による独立コードレビュー。レビュー・反証・相談の各モード。 |
+| `socratic` | 質問のみで思考を深める壁打ちモード（下書きや提案は一切出さない）。 |
 | `update-machine` | brew/npm/pipx/uv の安全な並列アップグレード。罠回避ガード付き。 |
+| `writer` | 長文記事向け 6 段階オーケストレーター（調査 →1 問ずつ取材 → 公開境界 → 構成 → 執筆/QA）。 |
+| `youtube` | `yt-dlp` を使い、YouTube 動画の字幕とメタデータをクリーンな Markdown で取得。 |
 
 ---
 
@@ -54,7 +63,9 @@ git もキーも不要です。一部のスキルは追加のツール・キー�
 
 | スキル | Claude Code だけで動く？ | フル機能に必要なもの |
 | --- | --- | --- |
-| `brief`, `deslop`, `evaluate-plan`, `mode`, `plan` | ✅ | — |
+| `ai-native-check`, `auto-validate`, `brief`, `deslop`, `dev`, `evaluate-implementation`, `evaluate-plan`, `mode`, `perf-loop`, `plan`, `socratic`, `writer` | ✅ | — |
+| `youtube` | — | `yt-dlp` と `jq`（`brew install yt-dlp jq`） |
+| `fusion` | ◑ 一部 | 保存済み出力の統合は単体で可。Live 実行には 2 つのモデル CLI |
 | `crawl` | ✅ 基本機能 | Node（`npx tsx`）。JS 重ページには Cloudflare キー |
 | `update-machine` | ✅ | お使いのパッケージ管理（brew/npm/pipx/uv） |
 | `battle` | ◑ 一部 | フルのモデル比較には Antigravity ＋ Codex CLI |

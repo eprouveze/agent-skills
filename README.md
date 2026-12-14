@@ -28,13 +28,18 @@ Want to just try one? Pick a ✅ skill in the table below and follow
 
 | Skill              | What it does                                                                          |
 | ------------------ | ------------------------------------------------------------------------------------- |
+| `ai-native-check`  | Run the 4-Stage / 12-Question AI-Native Professional check before starting any task.  |
+| `auto-validate`    | Gate-first build pattern: write the proof-of-done gate before coding, loop on failure.|
 | `battle`           | Benchmark AI model combinations on the same coding task. Solo + pair + leaderboard.   |
 | `brief`            | Project-aware session briefing. Loads project-intel, decisions, deferred actions.     |
 | `codex-write`      | Delegate heavy code generation to Codex CLI while Claude orchestrates and reviews.    |
 | `council`          | Five-model strategic advisory with role-locked seats and a synthesis pass.            |
 | `crawl`            | Tiered web fetcher → clean markdown. Direct fetch (zero-setup) + optional Cloudflare. |
 | `deslop`           | Strip 22 common AI-writing tells from drafts (em-dashes, gift-wrapped endings, etc.). |
+| `dev`              | Unified 7-stage feature lifecycle backed by a local `docs/plans/<slug>.state.json`.  |
+| `evaluate-implementation` | Grade delivered code/diffs against source requirements for wiring, tests, & fidelity. |
 | `evaluate-plan`    | Coverage check on an implementation plan against its source requirements.             |
+| `fusion`           | Consolidate two model outputs into Consensus / Divergence / Discarded (no winner).    |
 | `gmail-attachment` | Send Gmail with file attachments via the google-workspace MCP — the route that works. |
 | [`interactive-workshop-builder`](skills/interactive-workshop-builder/SKILL.md) | Build a browser workspace for live decisions, source review, and shareable readbacks. |
 | `keyword-research` | Google Trends interest + related queries for SEO and content prioritization.          |
@@ -43,10 +48,14 @@ Want to just try one? Pick a ✅ skill in the table below and follow
 | `model-scan`       | Scan provider APIs and docs to keep a project's model table current.                  |
 | `namecheap`        | Domain management via Namecheap's XML API (check, register, DNS, transfer, renew).    |
 | `pair-session`     | AI pair programming: Claude builds, a second model advises. Three styles.             |
+| `perf-loop`        | Disciplined measure → ONE change → remeasure → keep/revert optimization loop.         |
 | `plan`             | Research-first planning: parallel sub-agents explore the codebase, then a plan doc.   |
 | `salesforce-reports` | Create/clone/run/delete Salesforce Reports via the Analytics REST API + `sf` CLI.   |
 | `second-opinion`   | Independent code review via Codex CLI. Review, challenge, and consult modes.          |
+| `socratic`         | Questions-only thinking-partner mode (never drafts or proposes; logs Q&A to disk).    |
 | `update-machine`   | Safe parallel package sweep (brew/npm/pipx/uv) with accumulated upgrade-trap guards.  |
+| `writer`           | Flagship 6-stage writing pipeline: research → 1-by-1 interview → firewall → draft/QA. |
+| `youtube`          | Fetch any YouTube video's transcript and metadata as clean Markdown via `yt-dlp`.     |
 
 ## What each skill needs
 
@@ -54,7 +63,10 @@ Most need nothing beyond Claude Code. A few call another model, a key, or a Node
 
 | Skill | Claude Code alone? | For the full thing |
 | --- | --- | --- |
-| `brief`, `deslop`, `evaluate-plan`, `mode`, `plan` | ✅ | — |
+| `ai-native-check`, `auto-validate`, `brief`, `deslop`, `dev`, `evaluate-implementation`, `evaluate-plan`, `mode`, `perf-loop`, `plan`, `socratic` | ✅ | — |
+| `writer` | ✅ | — (pairs well with `deslop` and `second-opinion` for review) |
+| `youtube` | — | `yt-dlp` and `jq` installed (`brew install yt-dlp jq`) |
+| `fusion` | ◑ partial | saved outputs work alone; Live mode needs two model CLIs |
 | `meeting-prep` | ✅ | — (Python 3 built-in; calendar read is optional — pasting works) |
 | `crawl` | ✅ basic | Node (`npx tsx`); Cloudflare keys for JS-heavy pages |
 | `update-machine` | ✅ | the package managers you already use (brew/npm/pipx/uv) |
