@@ -36,6 +36,7 @@ Want to just try one? Pick a ✅ skill in the table below and follow
 | `deslop`           | Strip 22 common AI-writing tells from drafts (em-dashes, gift-wrapped endings, etc.). |
 | `evaluate-plan`    | Coverage check on an implementation plan against its source requirements.             |
 | `gmail-attachment` | Send Gmail with file attachments via the google-workspace MCP — the route that works. |
+| [`interactive-workshop-builder`](skills/interactive-workshop-builder/SKILL.md) | Build a browser workspace for live decisions, source review, and shareable readbacks. |
 | `keyword-research` | Google Trends interest + related queries for SEO and content prioritization.          |
 | `meeting-prep`     | One researched briefing per upcoming meeting — reads your calendar, public web only.  |
 | `mode`             | Toggle single-LLM vs multi-LLM routing for skills that support delegation.            |

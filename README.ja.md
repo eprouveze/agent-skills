@@ -35,6 +35,7 @@ git もキーも不要です。一部のスキルは追加のツール・キー�
 | `crawl` | 階層型 Web フェッチャー → クリーンな Markdown。直接取得（設定不要）＋任意で Cloudflare。 |
 | `deslop` | 文章から「AI っぽさ」22 パターンを除去（ダッシュ多用、きれいすぎる締めなど）。 |
 | `evaluate-plan` | 実装計画を要件と突き合わせるカバレッジ・チェック。 |
+| [`interactive-workshop-builder`](skills/interactive-workshop-builder/SKILL.md) | 資料の参照、会議中の意思決定、共有用議事録の出力を行うブラウザー画面を作成。 |
 | `keyword-research` | Google トレンドの関心度＋関連クエリ。SEO・コンテンツ優先度づけ用。 |
 | `mode` | 委譲対応スキルの単一 LLM / マルチ LLM ルーティングを切り替え。 |
 | `model-scan` | プロバイダ API とドキュメントを走査し、モデル表を最新に保つ。 |

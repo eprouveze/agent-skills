@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "data_classification": "fictional",
+  "workshop_id": "fictional-library-pilot",
+  "title": "Library inventory pilot workshop",
+  "date": "2030-04-12",
+  "objective": "Decide which locations join the inventory pilot and how the team confirms readiness.",
+  "perspectives": [
+    {"id": "program", "label": "Pilot program team"},
+    {"id": "operations", "label": "Branch operations team"}
+  ],
+  "agenda": [
+    {"id": "launch", "label": "Pilot launch"}
+  ],
+  "references": [
+    {
+      "id": "site-snapshot",
+      "title": "Illustrative branch readiness snapshot",
+      "locator": "Fictional pilot notes, item 4",
+      "as_of": "2030-04-10",
+      "access": "shareable"
+    }
+  ],
+  "topics": [
+    {
+      "id": "locations",
+      "agenda_id": "launch",
+      "question": "Which branches should enter the first pilot wave?",
+      "current_position": "Two branches have completed their equipment checks. A third is waiting for a delivery date.",
+      "reference_ids": ["site-snapshot"]
+    }
+  ],
+  "edits": [
+    {
+      "topic_id": "locations",
+      "working_notes": {"operations": "Synthetic private sentinel: equipment rehearsal should stay in working notes."},
+      "joint": {
+        "status": "proposed",
+        "outcome": "Start with the two ready branches.",
+        "next_action": "Confirm staff availability before approving the first wave.",
+        "owner": "Pilot coordinator",
+        "due_date": "2030-04-19"
+      },
+      "updated_at": "2030-04-12T14:00:00Z"
+    }
+  ]
+}
