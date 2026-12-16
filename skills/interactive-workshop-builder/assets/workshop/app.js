@@ -215,6 +215,16 @@ function renderTopic(topic) {
     for (const perspective of workshop.perspectives) {
         const card = node("section", undefined, "card");
         card.append(node("h3", perspective.label));
+        if (participantMode) {
+            const received = node("div", undefined, "submitted-feedback");
+            received.dataset.perspective = perspective.id;
+            const position = node("span", "Awaiting submission", "submitted-position");
+            position.setAttribute("role", "status");
+            const note = node("p", undefined, "submitted-note");
+            note.hidden = true;
+            received.append(node("strong", "Participant position"), position, note);
+            card.append(received, node("p", "Facilitator notes", "source"));
+        }
         const response = feedback[perspective.id] ??= {};
         const choices = node("div", undefined, "choices");
         choices.setAttribute("role", "group");
@@ -231,12 +241,6 @@ function renderTopic(topic) {
         card.append(choices);
         const comment = field(card, node("textarea"), "comment-" + perspective.id, "Working comment", response.note ?? "", value => { response.note = value; record(); });
         card.append(dictation(comment));
-        if (participantMode) {
-            const received = node("div", undefined, "submitted-feedback");
-            received.dataset.perspective = perspective.id;
-            received.append(node("strong", "Participant submission"), node("p", "Waiting for feedback."));
-            card.append(received);
-        }
         cards.append(card);
     }
     panel.append(cards);
@@ -336,14 +340,23 @@ async function refreshParticipants() {
             return;
         for (const block of panel.querySelectorAll("[data-perspective]")) {
             const submitted = result.feedback[block.dataset.perspective ?? ""];
-            block.querySelector("p").textContent = submitted?.revision
-                ? [submitted.position || "No position selected", submitted.note || "No comment entered"].join(" · ")
-                : "Waiting for feedback.";
+            const badge = block.querySelector(".submitted-position");
+            const note = block.querySelector(".submitted-note");
+            const position = submitted?.position || "";
+            const label = position
+                ? position[0].toUpperCase() + position.slice(1)
+                : submitted?.note ? "No position selected" : "Awaiting submission";
+            if (badge.textContent !== label)
+                badge.textContent = label;
+            badge.dataset.position = position;
+            note.textContent = submitted?.note || "";
+            note.hidden = !submitted?.note;
         }
     }
     catch {
-        for (const block of panel.querySelectorAll("[data-perspective] p")) {
-            block.textContent = "Participant connection could not be refreshed.";
+        for (const badge of panel.querySelectorAll(".submitted-position")) {
+            badge.textContent = "Connection interrupted";
+            badge.dataset.position = "";
         }
     }
     finally {

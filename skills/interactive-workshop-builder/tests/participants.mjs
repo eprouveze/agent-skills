@@ -107,6 +107,8 @@ try {
 
   await host.getByText(/Alder concurrent submission/).waitFor();
   await host.getByText(/Harbor concurrent submission/).waitFor();
+  await host.locator('[data-perspective="supplier"]').getByText("Support", { exact: true }).waitFor();
+  await host.locator('[data-perspective="buyer"]').getByText("Concern", { exact: true }).waitFor();
   const clientView = async page => page.evaluate(async () => (await fetch("/api/participant-view")).json());
   const [one, two] = await Promise.all([clientView(first), clientView(second)]);
   assert.equal(one.feedback.note, "Alder concurrent submission");

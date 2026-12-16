@@ -65,7 +65,13 @@ pre { max-height: 57vh; overflow: auto; white-space: pre-wrap; padding: 1rem; ba
 
 .participant-page { max-width: 46rem; margin: auto; padding: 1.5rem clamp(1rem, 4vw, 3rem); }
 .participant-actions { margin-block: .8rem; }
-.submitted-feedback { border-top: 1px solid var(--border); margin-top: 1rem; padding-top: .6rem; white-space: pre-wrap; }
+.submitted-feedback { background: #f1f5f2; border: 1px solid var(--border); border-radius: .45rem; margin: .75rem 0; padding: .6rem .75rem; }
+.submitted-feedback strong { display: block; font-size: .85rem; }
+.submitted-position { display: inline-block; margin-top: .25rem; padding: .08rem .5rem; border-radius: .32rem; background: #e6ece9; font-weight: 650; }
+.submitted-position[data-position="support"] { background: #d6eee2; color: #174f3e; }
+.submitted-position[data-position="concern"] { background: #f7e4da; color: #793017; }
+.submitted-position[data-position="needs evidence"] { background: #f1ebce; color: #5b471b; }
+.submitted-note { white-space: pre-wrap; overflow-wrap: anywhere; margin: .4rem 0 0; }
 .pairing-link { margin-bottom: .6rem; }
 
 .pairing-qr:not([hidden]) { display: block; max-width: 100%; margin: .5rem 0; image-rendering: pixelated; }
