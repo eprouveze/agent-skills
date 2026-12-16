@@ -151,6 +151,7 @@ def handler_for(workshop, people, topics, db_path, participants=None, participan
                                 "feedback": participants.inbox(topic) if participants else {}})
                 return
             files = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"),
+                     "/qrcode-generator.js": ("vendor/qrcode-generator.js", "text/javascript"),
                      "/style.css": ("style.css", "text/css")}
             if path in files:
                 name, mime = files[path]

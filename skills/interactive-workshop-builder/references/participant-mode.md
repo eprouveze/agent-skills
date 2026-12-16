@@ -17,7 +17,7 @@ python3 scripts/serve.py \
   --tls-key "$WORKSHOP_TLS_KEY"
 ```
 
-1. On the facilitator laptop, open the localhost URL printed by the server. Open **Participant access** and create a pairing link for each attendee’s perspective. Send that link directly to the attendee. Each link can be used once and expires after ten minutes.
+1. On the facilitator laptop, open the localhost URL printed by the server. Open **Participant access** and create a pairing link for each attendee’s perspective. Show the local QR code for the attendee to scan with their phone’s camera, or send the link directly. Both use the same invitation, which works once and expires after ten minutes. The app renders the QR code locally.
 2. On each device, open its pairing link. Safari on an iPhone and Chrome on a laptop use the same participant page. The first time, verify the network, certificate trust, and that the browser can reach the participant address. Some venue Wi-Fi networks prevent direct device-to-device access.
 3. On the facilitator laptop, open a topic. Participants see that topic’s title, question, and any dedicated `participantEvidence`. Ask them to submit together. The facilitator sees each saved submission under its perspective within the next polling cycle.
 4. Review submissions and record the joint outcome in the facilitator UI. **Download backup** includes the saved participant submissions. **Review Term Sheet** and its export use the facilitator’s joint fields. At the end, use **End participant access** to revoke live sessions and unused links, and stop the server.

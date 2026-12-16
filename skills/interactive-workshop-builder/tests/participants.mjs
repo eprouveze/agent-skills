@@ -12,6 +12,7 @@ import { fileURLToPath } from "node:url";
 const require = createRequire(import.meta.url);
 const { chromium, devices } = require(process.env.WORKSHOP_PLAYWRIGHT_MODULE || "playwright");
 const address = process.env.WORKSHOP_TEST_PARTICIPANT_BIND || "127.0.0.1";
+const jsQR = process.env.WORKSHOP_QR_DECODER ? require(process.env.WORKSHOP_QR_DECODER) : null;
 const directory = await mkdtemp(join(tmpdir(), "workshop-two-clients-"));
 const cert = join(directory, "test.pem");
 const key = join(directory, "test-key.pem");
@@ -64,7 +65,20 @@ try {
     await host.getByRole("button", { name: "Create link for " + perspective }).click();
     const link = host.getByRole("textbox", { name: perspective + " link" });
     await link.waitFor();
-    invites.push(await link.inputValue());
+    const url = await link.inputValue();
+    const qr = host.getByRole("img", { name: "Pairing QR code for " + perspective });
+    await qr.waitFor();
+    const pixels = await qr.evaluate(canvas => ({
+      width: canvas.width, height: canvas.height,
+      data: Array.from(canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height).data),
+    }));
+    assert.ok(pixels.width > 150 && pixels.height === pixels.width);
+    assert.ok(pixels.data.includes(0) && pixels.data.includes(255));
+    if (jsQR) {
+      const decoded = jsQR(Uint8ClampedArray.from(pixels.data), pixels.width, pixels.height);
+      assert.equal(decoded?.data, url);
+    }
+    invites.push(url);
   }
   await host.getByRole("button", { name: "Close" }).click();
 

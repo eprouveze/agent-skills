@@ -359,6 +359,30 @@ async function publishTopic() {
         say("Could not update the participant view. " + error.message, true);
     }
 }
+function drawPairingCode(canvas, url) {
+    const create = window.qrcode;
+    const context = canvas.getContext("2d");
+    if (!create || !context)
+        return false;
+    const code = create(0, "M");
+    code.addData(url);
+    code.make();
+    const modules = code.getModuleCount();
+    const quietZone = 4;
+    const pixelSize = 6;
+    canvas.width = canvas.height = (modules + quietZone * 2) * pixelSize;
+    context.fillStyle = "#fff";
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.fillStyle = "#000";
+    for (let row = 0; row < modules; row++) {
+        for (let column = 0; column < modules; column++) {
+            if (code.isDark(row, column)) {
+                context.fillRect((column + quietZone) * pixelSize, (row + quietZone) * pixelSize, pixelSize, pixelSize);
+            }
+        }
+    }
+    return true;
+}
 async function setupParticipants() {
     const mode = await request("/api/participant-mode");
     if (!mode.enabled)
@@ -369,6 +393,7 @@ async function setupParticipants() {
     const dialogue = byId("pairing");
     const notice = byId("pairing-status");
     const roles = byId("pairing-roles");
+    const clearLinks = [];
     for (const person of workshop.perspectives) {
         const row = node("div", undefined, "pairing-link");
         const link = node("a");
@@ -380,18 +405,35 @@ async function setupParticipants() {
         input.hidden = true;
         input.readOnly = true;
         input.setAttribute("aria-label", person.label + " link");
+        const qr = node("canvas", undefined, "pairing-qr");
+        qr.hidden = true;
+        qr.setAttribute("role", "img");
+        qr.setAttribute("aria-label", "Pairing QR code for " + person.label);
+        let expires = 0;
+        const clear = () => {
+            clearTimeout(expires);
+            qr.hidden = input.hidden = link.hidden = true;
+            input.value = "";
+            link.removeAttribute("href");
+            qr.width = qr.height = 0;
+        };
+        clearLinks.push(clear);
         row.append(button("Create link for " + person.label, async () => {
             try {
                 const result = await request("/api/participant-invite", { perspective: person.id });
+                clear();
                 input.value = link.href = result.url;
                 link.hidden = input.hidden = false;
-                input.select();
-                notice.textContent = "Copy the link and send it directly to this attendee.";
+                qr.hidden = !drawPairingCode(qr, result.url);
+                expires = window.setTimeout(clear, Math.max(0, result.expires * 1000 - Date.now()));
+                notice.textContent = qr.hidden
+                    ? "Copy the link and send it directly to this attendee."
+                    : "Have this attendee scan the code with their phone’s camera, or send them the link directly.";
             }
             catch (error) {
                 notice.textContent = error.message;
             }
-        }), input, link);
+        }), qr, input, link);
         roles.append(row);
     }
     const access = byId("participants");
@@ -403,8 +445,7 @@ async function setupParticipants() {
             return;
         try {
             await request("/api/participant-revoke", {});
-            for (const element of roles.querySelectorAll("input, a"))
-                element.setAttribute("hidden", "");
+            clearLinks.forEach(clear => clear());
             notice.textContent = "Participant access ended. Existing submissions remain available.";
         }
         catch (error) {
