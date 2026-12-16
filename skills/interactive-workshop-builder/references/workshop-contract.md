@@ -1,6 +1,6 @@
 # Workshop data contract
 
-Use the smallest model that matches the meeting. The sibling fixture is a fictional example for development and demonstrations.
+Use the smallest model that matches the meeting. The sibling fixture illustrates the generic model. The [runnable three-day fixture](../assets/three-day-demo.json) defines the starter’s concrete JSON shape.
 
 | Record | Fields that matter |
 | --- | --- |
@@ -20,6 +20,6 @@ A snapshot is a preselected data file with its own as-of time. A live lookup is 
 
 ## Edits and exports
 
-For a single facilitator, scope browser storage to the workshop ID and schema version. Save on edits, verify persistence before showing a saved state, and flush before exporting. A recovery JSON file should contain only the state needed to restore a session and be labeled for its intended audience. Validate references, recognized statuses and required fields; reject incompatible imports before mutation. Warn before replacing an in-progress session and retain a recoverable copy.
+For a single facilitator, scope saved edits to the workshop ID and schema version. The starter keeps an immutable input file and stores mutable edits in SQLite. Save on edits, show success after the write, and flush before exporting. A recovery JSON file should contain only the state needed to restore a session and be labeled for its intended audience. Validate references, recognized statuses and required fields; reject incompatible imports before mutation. Warn before replacing an in-progress session and retain a recoverable copy.
 
 For shared editing, use authorized server-side storage with per-role access and conflict detection rather than assuming local edits will synchronize. Render imported text as data. Build the client-facing export with a field allowlist so notes, raw connector responses, and internal source identifiers are excluded by construction. Preserve references only where the audience can access them.

@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "id": "fictional-renewal-three-day-v1",
+  "title": "Harbor Workshop",
+  "documentTitle": "Workshop Term Sheet",
+  "perspectives": [
+    {"id": "supplier", "label": "Alder Supply • Commercial"},
+    {"id": "buyer", "label": "Harbor Works • Procurement"},
+    {"id": "operations", "label": "Harbor Works • Operations"}
+  ],
+  "sessions": [
+    {
+      "id": "day-1",
+      "title": "Day 1 · Review the current terms",
+      "objective": "Agree what should carry forward and what needs a proposal.",
+      "topics": [
+        {"id": "ordering", "title": "Eligibility and quote routing", "question": "Who can request a quote and when does Procurement review it?", "evidence": "Existing clause 2: All eligible teams currently request quotes through Procurement. The trial would let eligible teams request routine quotes directly while Procurement reviews exceptions.", "source": "Fictional agreement · clause 2"},
+        {"id": "renewal", "title": "Renewal price predictability", "question": "Which renewal scenarios should the next proposal address?", "evidence": "Example baseline: 120 seats at 10 credits per seat per month. Consider renewals at 90, 120, and 150 seats. All figures are invented.", "source": "Fictional order · example 01"}
+      ]
+    },
+    {
+      "id": "day-2",
+      "title": "Day 2 · Review the catalog",
+      "objective": "Read back Day 1, then decide the treatment of existing and proposed products.",
+      "topics": [
+        {"id": "bundles", "title": "Existing editions", "question": "Which bundles can carry forward and which need transition terms?", "evidence": "ALD-101 Basic remains available. ALD-102 Classic is available for eligible existing orders. ALD-201 Plus is the proposed successor to Classic.", "source": "Fictional catalog · lines 1–3"},
+        {"id": "add-on", "title": "Interim addendum", "question": "Should the new reporting bundle enter the interim proposal?", "evidence": "ALD-301 Reporting Pack is a candidate. Its qualifying transactions and list-price basis are open.", "source": "Fictional proposal · scope register"}
+      ]
+    },
+    {
+      "id": "day-3",
+      "title": "Day 3 · Agree the readback",
+      "objective": "Review the open items, agree owners and next steps, then read the Term Sheet back together.",
+      "topics": [
+        {"id": "transition", "title": "Cutover and in-flight quotes", "question": "Which event controls eligibility before and after cutover?", "evidence": "Three fictional cases: a quote issued before cutover, an add-on after cutover, and a renewal moving to a successor bundle.", "source": "Fictional casebook · examples 02–04"},
+        {"id": "approval", "title": "Owners and approval path", "question": "Who develops each proposal and what does formal approval require?", "evidence": "Commercial drafts the proposal, Procurement coordinates review, and Operations supplies worked cases. Record a next action and due date for remaining items.", "source": "Fictional workshop agenda · final readback"}
+      ]
+    }
+  ]
+}

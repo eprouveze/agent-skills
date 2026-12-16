@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Workshop</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header>
+    <div><h1 id="title">Workshop</h1><p id="save-status" role="status" aria-live="polite">Opening workspace…</p></div>
+    <div class="toolbar" aria-label="Workshop controls">
+      <button type="button" id="save">Save now</button>
+      <button type="button" id="backup">Download backup</button>
+      <button type="button" id="restore">Restore backup</button>
+      <input type="file" id="restore-file" accept=".json,application/json" hidden>
+      <button type="button" id="review" class="primary">Review Term Sheet</button>
+    </div>
+  </header>
+  <div class="workspace">
+    <aside><p id="progress"></p><nav aria-label="Workshop agenda" id="agenda"></nav></aside>
+    <main id="panel" tabindex="-1"></main>
+  </div>
+  <dialog id="preview">
+    <div class="dialog-header"><h2>Joint document readback</h2><button type="button" id="close">Close</button></div>
+    <p>Review the recorded decisions, open items, owners and dates together.</p>
+    <pre id="preview-text"></pre>
+    <button type="button" id="export" class="primary">Export Markdown</button>
+  </dialog>
+</body>
+</html>
