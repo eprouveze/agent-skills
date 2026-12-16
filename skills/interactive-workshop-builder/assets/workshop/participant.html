@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Workshop participant</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/participant.js"></script>
+</head>
+<body>
+  <header><div><h1 id="participant-title">Workshop participant</h1><p id="participant-role"></p></div></header>
+  <main class="participant-page">
+    <p id="participant-status" role="status" aria-live="polite">Connecting to the facilitator…</p>
+    <section class="card" id="participant-card" hidden>
+      <h2 id="participant-topic"></h2>
+      <p id="participant-question" class="question"></p>
+      <p id="participant-evidence" class="evidence" hidden></p>
+      <form id="participant-form">
+        <label for="participant-position">Your position</label>
+        <select id="participant-position">
+          <option value="">Choose a position</option>
+          <option value="support">Support</option>
+          <option value="concern">Concern</option>
+          <option value="needs evidence">Needs evidence</option>
+        </select>
+        <label for="participant-note">Your feedback</label>
+        <textarea id="participant-note" maxlength="10000"></textarea>
+        <div class="movement participant-actions">
+          <button id="participant-submit" type="submit" class="primary">Submit feedback</button>
+          <button id="participant-review" type="button" hidden>Review latest submission</button>
+        </div>
+        <p id="participant-conflict" class="source" hidden></p>
+      </form>
+    </section>
+  </main>
+</body>
+</html>

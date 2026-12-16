@@ -44,4 +44,4 @@ The optional browser test drives the actual controls through the same flow and c
 
 Before a live workshop, rehearse with fictional inputs. Stop and restart the server, restore a snapshot, carry over a decision, and review the final export together. Confirm the recipient can open the artifact.
 
-For independent feedback from other laptops on the same Wi-Fi, see [the participant-mode extension design](references/participant-mode.md). The bundled app runs only on localhost.
+For independent feedback from laptops or phones on the same Wi-Fi, use the opt-in [HTTPS participant mode](references/participant-mode.md). It pairs attendees to perspectives, shows the active topic, and sends their submissions into the facilitator’s view. The default launch runs only on localhost. Use the participant test to rehearse simultaneous submissions.

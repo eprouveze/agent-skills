@@ -4,6 +4,7 @@ type Change = { feedback?: Record<string, Feedback>; joint?: Joint };
 type Topic = { id: string; title: string; question: string; evidence: string; source: string };
 type Session = { id: string; title: string; objective: string; topics: Topic[] };
 type Workshop = { id: string; title: string; documentTitle: string; perspectives: { id: string; label: string }[]; sessions: Session[] };
+type ParticipantSubmission = Feedback & { revision: number };
 type State = { revision: number; savedAt: string | null; edits: Record<string, Change> };
 type SpeechEvent = { results: ArrayLike<ArrayLike<{ transcript: string }>> };
 type Recognizer = {
@@ -32,6 +33,8 @@ let saving: Promise<boolean> | undefined;
 let timer = 0;
 let recognizer: Recognizer | undefined;
 let navigating = false;
+let participantMode = false;
+let participantRefreshing = false;
 const saveStatus = byId("save-status");
 const panel = byId("panel");
 
@@ -103,6 +106,7 @@ async function go(id: string) {
     active = id;
     history.replaceState(null, "", "#" + encodeURIComponent(id));
     render();
+    if (participantMode) await publishTopic();
   } finally {
     panel.inert = false;
     byId("agenda").inert = false;
@@ -250,6 +254,12 @@ function renderTopic(topic: Topic) {
     const comment = field(card, node("textarea"), "comment-" + perspective.id, "Working comment", response.note ?? "",
       value => { response.note = value; record(); });
     card.append(dictation(comment));
+    if (participantMode) {
+      const received = node("div", undefined, "submitted-feedback");
+      received.dataset.perspective = perspective.id;
+      received.append(node("strong", "Participant submission"), node("p", "Waiting for feedback."));
+      card.append(received);
+    }
     cards.append(card);
   }
   panel.append(cards);
@@ -334,6 +344,88 @@ async function openPreview() {
   }
 }
 
+async function refreshParticipants() {
+  if (!participantMode || participantRefreshing) return;
+  const topic = active;
+  participantRefreshing = true;
+  try {
+    const result = await request<{ feedback: Record<string, ParticipantSubmission> }>(
+      "/api/participant-mode?topic=" + encodeURIComponent(topic));
+    if (topic !== active) return;
+    for (const block of panel.querySelectorAll<HTMLElement>("[data-perspective]")) {
+      const submitted = result.feedback[block.dataset.perspective ?? ""];
+      block.querySelector("p")!.textContent = submitted?.revision
+        ? [submitted.position || "No position selected", submitted.note || "No comment entered"].join(" · ")
+        : "Waiting for feedback.";
+    }
+  } catch {
+    for (const block of panel.querySelectorAll<HTMLElement>("[data-perspective] p")) {
+      block.textContent = "Participant connection could not be refreshed.";
+    }
+  } finally {
+    participantRefreshing = false;
+  }
+}
+
+async function publishTopic() {
+  try {
+    await request("/api/active-topic", { topicId: active.startsWith("recap-") ? null : active });
+    await refreshParticipants();
+  } catch (error) {
+    say("Could not update the participant view. " + (error as Error).message, true);
+  }
+}
+
+async function setupParticipants() {
+  const mode = await request<{ enabled: boolean }>("/api/participant-mode");
+  if (!mode.enabled) return;
+  participantMode = true;
+  render();
+  await publishTopic();
+  const dialogue = byId<HTMLDialogElement>("pairing");
+  const notice = byId("pairing-status");
+  const roles = byId("pairing-roles");
+  for (const person of workshop.perspectives) {
+    const row = node("div", undefined, "pairing-link");
+    const link = node("a");
+    link.hidden = true;
+    link.textContent = "Open pairing link";
+    link.target = "_blank";
+    link.rel = "noreferrer";
+    const input = node("input");
+    input.hidden = true;
+    input.readOnly = true;
+    input.setAttribute("aria-label", person.label + " link");
+    row.append(button("Create link for " + person.label, async () => {
+      try {
+        const result = await request<{ url: string }>("/api/participant-invite", { perspective: person.id });
+        input.value = link.href = result.url;
+        link.hidden = input.hidden = false;
+        input.select();
+        notice.textContent = "Copy the link and send it directly to this attendee.";
+      } catch (error) {
+        notice.textContent = (error as Error).message;
+      }
+    }), input, link);
+    roles.append(row);
+  }
+  const access = byId("participants");
+  access.hidden = false;
+  access.addEventListener("click", () => dialogue.showModal());
+  byId("pair-close").addEventListener("click", () => dialogue.close());
+  byId("pair-revoke").addEventListener("click", async () => {
+    if (!confirm("End all current participant sessions and invalidate unused links?")) return;
+    try {
+      await request("/api/participant-revoke", {});
+      for (const element of roles.querySelectorAll("input, a")) element.setAttribute("hidden", "");
+      notice.textContent = "Participant access ended. Existing submissions remain available.";
+    } catch (error) {
+      notice.textContent = (error as Error).message;
+    }
+  });
+  window.setInterval(() => void refreshParticipants(), 1400);
+}
+
 async function start() {
   try {
     const data = await request<State & { workshop: Workshop }>("/api/workshop");
@@ -376,6 +468,7 @@ async function start() {
         say("Restore failed. " + (error as Error).message, true);
       }
     });
+    void setupParticipants().catch(error => say((error as Error).message, true));
     window.addEventListener("beforeunload", event => {
       if (pending.size || saving) { event.preventDefault(); event.returnValue = ""; }
     });

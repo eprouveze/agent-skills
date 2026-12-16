@@ -11,6 +11,7 @@
   <header>
     <div><h1 id="title">Workshop</h1><p id="save-status" role="status" aria-live="polite">Opening workspace…</p></div>
     <div class="toolbar" aria-label="Workshop controls">
+      <button type="button" id="participants" hidden>Participant access</button>
       <button type="button" id="save">Save now</button>
       <button type="button" id="backup">Download backup</button>
       <button type="button" id="restore">Restore backup</button>
@@ -22,6 +23,13 @@
     <aside><p id="progress"></p><nav aria-label="Workshop agenda" id="agenda"></nav></aside>
     <main id="panel" tabindex="-1"></main>
   </div>
+  <dialog id="pairing">
+    <div class="dialog-header"><h2>Participant access</h2><button type="button" id="pair-close">Close</button></div>
+    <p>Pair each attendee to a perspective using a one-use link. Links expire after ten minutes.</p>
+    <div id="pairing-roles"></div>
+    <p id="pairing-status" role="status"></p>
+    <button type="button" id="pair-revoke">End participant access</button>
+  </dialog>
   <dialog id="preview">
     <div class="dialog-header"><h2>Joint document readback</h2><button type="button" id="close">Close</button></div>
     <p>Review the recorded decisions, open items, owners and dates together.</p>

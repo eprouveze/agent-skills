@@ -62,3 +62,8 @@ pre { max-height: 57vh; overflow: auto; white-space: pre-wrap; padding: 1rem; ba
   aside { position: static; }
   nav { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: .75rem; }
 }
+
+.participant-page { max-width: 46rem; margin: auto; padding: 1.5rem clamp(1rem, 4vw, 3rem); }
+.participant-actions { margin-block: .8rem; }
+.submitted-feedback { border-top: 1px solid var(--border); margin-top: 1rem; padding-top: .6rem; white-space: pre-wrap; }
+.pairing-link { margin-bottom: .6rem; }

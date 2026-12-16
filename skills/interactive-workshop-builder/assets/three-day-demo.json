@@ -14,8 +14,8 @@
       "title": "Day 1 · Review the current terms",
       "objective": "Agree what should carry forward and what needs a proposal.",
       "topics": [
-        {"id": "ordering", "title": "Eligibility and quote routing", "question": "Who can request a quote and when does Procurement review it?", "evidence": "Existing clause 2: All eligible teams currently request quotes through Procurement. The trial would let eligible teams request routine quotes directly while Procurement reviews exceptions.", "source": "Fictional agreement · clause 2"},
-        {"id": "renewal", "title": "Renewal price predictability", "question": "Which renewal scenarios should the next proposal address?", "evidence": "Example baseline: 120 seats at 10 credits per seat per month. Consider renewals at 90, 120, and 150 seats. All figures are invented.", "source": "Fictional order · example 01"}
+        {"id": "ordering", "title": "Eligibility and quote routing", "question": "Who can request a quote and when does Procurement review it?", "evidence": "Existing clause 2: All eligible teams currently request quotes through Procurement. The trial would let eligible teams request routine quotes directly while Procurement reviews exceptions.", "participantEvidence": "The proposed trial would allow eligible teams to request standard quotes directly.", "source": "Fictional agreement · clause 2"},
+        {"id": "renewal", "title": "Renewal price predictability", "question": "Which renewal scenarios should the next proposal address?", "evidence": "Example baseline: 120 seats at 10 credits per seat per month. Consider renewals at 90, 120, and 150 seats. All figures are invented.", "participantEvidence": "Compare scenarios with 90, 120 and 150 seats.", "source": "Fictional order · example 01"}
       ]
     },
     {
