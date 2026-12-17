@@ -1,16 +1,14 @@
 ---
 name: keyword-research
-description: >
-  Check Google Trends for keyword interest and SEO prioritization. Use when the user mentions
-  "keyword research", "SEO", "search trends", "content strategy", "blog prioritization",
-  "compare keywords", "trending topics", or wants to evaluate keyword opportunities.
+description: "Check Google Trends keyword interest, related queries, and regional demand for SEO and content prioritization. Use on 'keyword research', 'SEO', 'search trends', 'compare keywords', or 'trending topics'."
 allowed-tools: Bash, Read, Edit, Glob, Grep
 user-invocable: true
-version: 0.1.0
-last-updated: 2026-06-06
-last-consolidated: 2026-06-06
+effort: low
 metadata:
   author: Emmanuel Prouveze
+  version: "0.2.0"
+  last-updated: "2026-12-17"
+  last-consolidated: "2026-06-06"
 ---
 
 # Keyword Research

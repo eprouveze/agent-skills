@@ -265,7 +265,7 @@ violate the read-only contract (same category as the channel-map append). Root: 
 Layout — **one subfolder per run** plus a top-level index:
 
 ```
-<artifactDir>/                                # e.g. ~/Dev/my-project/week-ahead/
+<artifactDir>/                                # e.g. ~/projects/my-project/week-ahead/
   README.md                                   # explains layout (auto-written if missing)
   runs.jsonl                                  # APPENDED — one line per run, points to its folder
   <YYYY-MM-DD>-<AE-Name>/                     # PER-RUN subfolder (e.g. 2026-06-21-Jane-Doe/)

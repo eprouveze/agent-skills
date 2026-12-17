@@ -63,7 +63,7 @@ const mapPath = `${skillDir}/channel-map.json`;
 // artifactDir: ROOT directory for the skill's per-cwd artifacts (one subfolder per run).
 // Default: literal `$(pwd)/week-ahead` — the Persist agent runs `pwd` to resolve, then creates a
 // per-run subfolder inside it (<artifactDir>/<YYYY-MM-DD>-<AE-slug>/). Pass an explicit absolute
-// path to override (e.g. "/Users/me/Dev/proj/week-ahead").
+// path to override (e.g. "/path/to/project/week-ahead").
 const artifactDir =
   args && args.artifactDir ? String(args.artifactDir) : "$(pwd)/week-ahead";
 

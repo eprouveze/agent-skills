@@ -1,17 +1,20 @@
 ---
 name: youtube
-description: Fetch a YouTube video's transcript and metadata as clean Markdown via yt-dlp. Trigger on '/youtube', 'summarize this video', 'what does this video say', or a pasted youtube.com / youtu.be link. Supports --timed for timestamps.
+description: "Fetch a YouTube video's transcript and metadata as clean Markdown via yt-dlp. Use on 'youtube', 'summarize this video', 'what does this video say', or a pasted youtube.com/youtu.be link. Supports --timed for timestamps."
 allowed-tools: Bash, Read, Write
 user-invocable: true
+effort: low
 metadata:
-  version: "1.0.0"
-  author: eprouveze
+  author: Emmanuel Prouveze
+  version: "1.1.0"
+  last-updated: "2026-12-17"
+  last-consolidated: "2026-12-17"
   argument-hint: <youtube-url-or-id> [lang] [--raw|--timed]
 ---
 
 # /youtube — YouTube Transcript & Video Digest
 
-Fetch a YouTube video's metadata, description, and caption track as clean Markdown using `yt-dlp` (no browser scraping, manual captions preferred with automatic fallback).
+Fetch a YouTube video's metadata, description, and caption track as clean Markdown using `yt-dlp` via `<skill-dir>/scripts/youtube-transcript.sh` (manual captions preferred with automatic fallback — never hand-scrape transcript panels or public proxy sites).
 
 ## Prerequisites
 
@@ -20,30 +23,33 @@ Fetch a YouTube video's metadata, description, and caption track as clean Markdo
 
 ## Usage
 
+Run from this skill's directory (or invoke via its installed path, e.g. `~/.claude/skills/youtube/scripts/youtube-transcript.sh` or `.agents/skills/youtube/scripts/youtube-transcript.sh`):
+
 ```bash
-~/.claude/skills/youtube/scripts/youtube-transcript.sh <url-or-id> [lang] [--raw|--timed]
+bash scripts/youtube-transcript.sh <url-or-id> [lang] [--raw|--timed]
 ```
 
-- `url-or-id`: full `youtube.com/watch?v=...`, `youtu.be/...`, or bare 11-character video ID
-- `lang`: preferred subtitle language code (default: `en`). Automatically falls back to the video's original-language track if the requested language is missing (`YT_NO_LANG_FALLBACK=1` disables fallback)
-- `--raw`: flowing text without timestamps (default)
-- `--timed`: inserts `[mm:ss]` timestamps roughly every 30 seconds
+- `url-or-id`: Full `youtube.com/watch?v=...`, `youtu.be/...`, or bare 11-character video ID.
+- `lang`: Preferred subtitle language code (default: `en`). Falls back to the video's original-language track if missing (`YT_NO_LANG_FALLBACK=1` disables fallback), and never substitutes `en` when a non-`en` language is requested.
+- `--raw`: Flowing text without timestamps (default).
+- `--timed`: Inserts `[mm:ss]` timestamps roughly every 30 seconds (best for citing moments).
 
 ### Signed-In / Cookie Support (Optional, For Rate Limits)
 
-If anonymous `yt-dlp` hits HTTP 429 or bot checks on datacenter IPs, pass browser cookies or a Netscape cookie file:
-- `YT_COOKIES_FROM_BROWSER=chrome ~/.claude/skills/youtube/scripts/youtube-transcript.sh <url>`
-- Or `YT_COOKIES_FILE=~/.config/yt-dlp/youtube-cookies.txt`
+If anonymous `yt-dlp` hits HTTP 429 or datacenter bot checks, supply cookies:
+- Cookie file (recommended for SSH/headless sessions where browser keychains are locked): `YT_COOKIES_FILE=~/.config/yt-dlp/youtube-cookies.txt`
+- Local desktop browser cookies: `YT_COOKIES_FROM_BROWSER=chrome bash scripts/youtube-transcript.sh <url>`
 
 ## Exit Codes
 
-- `0`: success (Markdown printed to stdout)
-- `2`: no captions/subtitles available in any language
-- `3`: `yt-dlp` fetch/throttle/bot-check error
-- `4`: bad usage
+- `0`: Success (Markdown printed to stdout)
+- `2`: No captions/subtitles available in any language
+- `3`: `yt-dlp` fetch, throttle, or bot-check error
+- `4`: Bad usage
 
-## Workflow When Summarizing a Video
+## Workflow & Gotchas
 
-1. Run `youtube-transcript.sh <url>` (add `--timed` if the user wants chapter/timestamp jump links).
-2. Summarize the core thesis, concrete takeaways, and any claims or tools worth verifying.
-3. Never invent timestamps or quotes that are not in the fetched transcript.
+1. Run `bash scripts/youtube-transcript.sh <url>` (`--timed` for jump links; redirect long outputs to a temp file and read it).
+2. Summarize the core thesis, concrete takeaways, linked repos/docs from `## Description`, and any claims worth verifying.
+3. **Never pass `--sub-langs "all"`** (trips YouTube HTTP 429); pace serial batch calls (~3s between runs).
+4. **Never invent timestamps or quotes** not present in the fetched transcript, and verify exact proper nouns/numbers when captions are auto-generated.

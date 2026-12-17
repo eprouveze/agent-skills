@@ -369,7 +369,7 @@ GLOBAL COMPANY FILTER (GAM roles only)
        'import sys,json;[print(f["column"]) for f in json.load(sys.stdin)["reportMetadata"]["reportFilters"]]'
 
 EXAMPLES
-  $PROG setup --org org62
+  $PROG setup --org myorg
   $PROG list
   $PROG clone --from 00O0M0000097OoCUAU --name "My Pipeline Copy"
   $PROG run 00Oed000009R56TEAS

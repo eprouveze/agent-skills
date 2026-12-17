@@ -7,7 +7,9 @@ dist/
 .claude/local-cache/
 __pycache__/
 *.pyc
+.pytest_cache/
 .venv/
+.profile/
 venv/
 .idea/
 .vscode/

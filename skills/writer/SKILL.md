@@ -1,11 +1,14 @@
 ---
 name: writer
-description: "End-to-end flagship writing orchestrator: grounded research dossier -> 1-by-1 interview with persistent log -> audience/optics firewall -> skeleton + reader takeaway + multimedia plan -> draft + /deslop + /second-opinion review -> pre-publish QA. Use on '/writer', 'write an article', 'draft a flagship post'."
+description: "End-to-end 6-stage writing orchestrator: grounded research, 1-by-1 logged interview, audience firewall, outline, draft + deslop, and review QA. Use on 'writer', 'write an article', or 'draft a flagship post'."
 allowed-tools: Bash, Read, Write, Edit, Glob, Grep, Agent
 user-invocable: true
+effort: high
 metadata:
+  author: Emmanuel Prouveze
   version: "1.0.0"
-  author: eprouveze
+  last-updated: "2026-12-17"
+  last-consolidated: "2026-12-17"
 ---
 
 # /writer — Flagship Writing Orchestrator

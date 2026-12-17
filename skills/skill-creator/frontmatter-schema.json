@@ -1,0 +1,90 @@
+{
+  "schema_version": "1.1.0",
+  "fields": {
+    "name": {
+      "required": true,
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "note": "must equal the skill's directory name"
+    },
+    "description": {
+      "required": true,
+      "type": "string",
+      "min_length": 40,
+      "max_length": 300,
+      "recommended_max_length": 240,
+      "style": "Quoted string or YAML '>' block, 1-2 sentences front-loading trigger phrases ('Use when ...' / 'Use on ...'); keep <=240 chars so Claude (300c cap) and Antigravity budgets never truncate."
+    },
+    "allowed-tools": {
+      "required": false,
+      "type": "string|array",
+      "note": "comma-separated string or YAML list; recommended for least-privilege clarity"
+    },
+    "user-invocable": {
+      "required": false,
+      "type": "boolean",
+      "canonical_key": true,
+      "deprecated_aliases": ["user_invocable"]
+    },
+    "disable-model-invocation": {
+      "required": false,
+      "type": "boolean",
+      "note": "Only for autonomous loops, destructive guards, or manual-only plumbing. WARNING: Antigravity (agy) hides skills with disable-model-invocation: true completely."
+    },
+    "context": {
+      "required": false,
+      "type": "enum",
+      "values": ["fork"],
+      "note": "Use 'fork' on heavy read/search/audit skills where supported so intermediate output stays isolated from the main context."
+    },
+    "paths": {
+      "required": false,
+      "type": "array",
+      "note": "Optional glob patterns scoping automatic activation to matching files."
+    },
+    "effort": {
+      "required": false,
+      "type": "enum",
+      "values": ["low", "medium", "high"]
+    },
+    "metadata.version": { "required": false, "type": "semver" },
+    "metadata.author": { "required": false, "type": "string" },
+    "metadata.argument-hint": { "required": false, "type": "string" },
+    "metadata.tags": {
+      "required": false,
+      "type": "array",
+      "note": "also used as the skill-audit grouping mechanism for scoping seam-audits to a named group"
+    },
+    "metadata.visibility": {
+      "required": false,
+      "type": "enum",
+      "values": ["generic", "personal", "meta"],
+      "note": "unset = unclassified; skill-audit proposes a value, never auto-writes it"
+    },
+    "metadata.repo_ready": {
+      "required": false,
+      "type": "boolean",
+      "note": "only meaningful when visibility=generic; gated on the 8-point public-repo-readiness checklist documented in this skill's body"
+    }
+  },
+  "body_sections_expected": [
+    "H1 title",
+    "description paragraph",
+    "When to use / When NOT to use",
+    "numbered phases or steps",
+    "fenced-code examples",
+    "Gotchas (when failure modes exist)",
+    "cross-references to other skills at the bottom"
+  ],
+  "conventions": {
+    "progressive_disclosure": {
+      "max_skill_md_lines": 500,
+      "recommended_max_lines": 250,
+      "note": "Keep SKILL.md concise (<250L target, <500L hard cap). Move bulky lookup tables, examples, and templates into sibling references/*.md (1 level deep, POSIX '/') and deterministic parsing into scripts/."
+    },
+    "evals_cases_md": {
+      "required": false,
+      "note": "informational only — a skill MAY ship a sibling evals/cases.md (3-5 input -> expected-output pairs) defining 'good' for future regression checks; format and rules documented in SKILL.md Phase 6."
+    }
+  }
+}

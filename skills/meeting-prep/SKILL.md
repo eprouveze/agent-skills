@@ -1,17 +1,14 @@
 ---
 name: meeting-prep
-description: >
-  Prepare briefing documents for upcoming external meetings. Reads the user's
-  calendar (gcalcli, a Google Calendar CLI, an exported .ics file, or pasted
-  text — whichever is available), then researches each external company and
-  its public representatives using ONLY public web sources, and writes one
-  briefing document per meeting into a local folder. Use when the user says
-  "prep my meetings", "meeting prep", "brief me on next week's meetings",
-  "who am I meeting this week", "prepare briefings for my calendar", or asks
-  to research the companies/people they are about to meet.
-version: "1.0.0"
+description: "Prepare public-web briefing docs for upcoming external meetings from calendar CLIs, .ics exports, or pasted schedules without leaking private calendar fields. Use on 'prep my meetings', 'meeting prep', or 'who am I meeting'."
 allowed-tools: Read, Write, Bash, Glob, WebSearch, WebFetch
+user-invocable: true
+effort: medium
 metadata:
+  author: Emmanuel Prouveze
+  version: "1.0.0"
+  last-updated: "2026-12-17"
+  last-consolidated: "2026-12-17"
   argument-hint: "[days ahead, default 7] [path to .ics file if using an export]"
 ---
 
@@ -44,15 +41,12 @@ instead: "Who is the external company in '<meeting title>'?"
 
 ## Setup (copy-paste friendly — no technical background needed)
 
-1. **Where to put this folder.** Place the `meeting-prep` folder inside the
-   `skills` folder of your Claude configuration:
-   - Mac: `~/.claude/skills/meeting-prep/` (in Terminal:
-     `mkdir -p ~/.claude/skills && cp -R meeting-prep ~/.claude/skills/`)
-   - Windows: `C:\Users\<you>\.claude\skills\meeting-prep\`
-   - Or, for one project only: `<project folder>/.claude/skills/meeting-prep/`
-2. **How to invoke.** Open Claude Code in any folder and type:
-   `/meeting-prep` — or just say "prep my meetings for next week".
-   To change the window: "prep my meetings for the next 3 days".
+1. **Where to put this folder.** Place the `meeting-prep` folder inside your agent's
+   `skills` directory (e.g. `~/.claude/skills/meeting-prep/`, `~/.agents/skills/meeting-prep/`,
+   or `<project folder>/.claude/skills/meeting-prep/`).
+2. **How to invoke.** Ask your agent to run `meeting-prep` (or say `/meeting-prep`, or
+   `"prep my meetings for next week"`). To change the window: `"prep my meetings for the
+   next 3 days"`.
 3. **What to expect.** Claude will (a) tell you which calendar source it found,
    (b) show you the list of meetings it plans to research and ask you to
    confirm, (c) research each external meeting (this takes a few minutes),

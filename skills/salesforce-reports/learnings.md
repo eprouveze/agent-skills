@@ -13,7 +13,7 @@ Consolidate weekly OR when this file exceeds ~100 bullets.
 - <natural-language critique: "When X, naive approach produces Y because Z — do W instead">
 ```
 
-## 2026-06-06 — seeded from first build + live verification on org62
+## 2026-06-06 — seeded from first build + live verification on myorg
 - The Analytics REST `POST /analytics/reports?cloneId=<id>` requires a full
   `reportMetadata` body even when `cloneId` is supplied — a bare `{}` returns
   `BAD_REQUEST: "there is no metadata"`. Always fetch the source `/describe`,
@@ -35,7 +35,7 @@ Consolidate weekly OR when this file exceeds ~100 bullets.
   "report" in `sf commands` are all package/deploy *status* commands. Report CRUD
   is Analytics REST (this skill) or Metadata API (`Report` component deploy).
   (captured)
-- `sf org list` shows org62 connected as `eprouveze@salesforce.com`; default API
+- `sf org list` shows `myorg` connected as `alice@example.com`; default API
   is 67.0 but Analytics REST is verified stable on 62.0 (the skill pins 62.0).
   (captured)
 
@@ -44,7 +44,7 @@ Consolidate weekly OR when this file exceeds ~100 bullets.
   only). The Analytics REST create endpoint accepts a full `reportMetadata`, so
   added repeatable `--column`, `--filter '<col> <op> <value>'`, `--group`, plus
   `--boolean-filter` and `--gc`/`--gc-column` (parity with clone). Verified live on
-  org62: created with 2 columns + a `lessThan 50` filter, both persisted on
+  `myorg`: created with 2 columns + a `lessThan 50` filter, both persisted on
   `get --describe`, then deleted (204). (applied → How creation actually works)
 - `--filter` value is parsed as `split(None, 2)` so the value (3rd field) keeps
   spaces/commas — `--filter 'StageName equals Closed Won'` works. JSON is built in

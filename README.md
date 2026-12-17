@@ -1,264 +1,208 @@
-# Claude Skills
+# Agent Skills
 
 > 🇯🇵 日本語版: [README.ja.md](README.ja.md) ・ かんたんインストール手順（git不要）: [INSTALL.ja.md](INSTALL.ja.md)
 
-A collection of practical Claude Code skills built around multi-LLM workflows,
-plan/coverage checking, content quality, and domain ops. MIT licensed.
+A collection of **56 cross-harness AI agent skills** following the open
+[Agent Skills](https://agentskills.io) format — compatible with
+[Claude Code](https://docs.claude.com/en/docs/claude-code/overview),
+[OpenAI Codex CLI](https://developers.openai.com/codex/skills), and
+[Google Antigravity](https://antigravity.google). Built around multi-LLM workflows,
+plan/coverage verification, writing quality, visual/media pipelines, and daily ops. MIT licensed.
 
-These are skills the author uses daily, cleaned up for public consumption. They are not
-polished products — they are working tools with rough edges, shipped with a feedback loop
-so the rough edges get filed down over time.
+These are practical skills used daily and cleaned up for public release. Most ship as
+standalone instructions; several include self-contained helper scripts and a `learnings.md` /
+`golden/` feedback loop so edge cases get hardened over time.
 
 ## New here?
 
-A **skill** is a folder of plain-text instructions that Claude Code reads and follows.
-You trigger one by typing its name with a slash — `/council`, `/deslop`, `/plan`. Some
-skills also ship a small helper script.
+A **skill** is a folder containing a `SKILL.md` instruction file (plus optional `references/`
+or `scripts/`). You trigger one by typing `/name` (Claude Code / Antigravity) or `$name`
+(Codex CLI), or simply by asking in natural language matching its `description`.
 
-To use any of these you need [Claude Code](https://docs.claude.com/en/docs/claude-code/overview)
-installed. The prompt-only skills then work right away — no terminal, no git, no keys. A few
-call an extra tool, key, or model; the [next table](#what-each-skill-needs) says which. New to
-the idea of skills? See the official
-[Agent Skills guide](https://docs.claude.com/en/docs/claude-code/skills).
+Prompt-only skills work immediately with zero terminal setup or API keys. Skills marked `◑` or
+`—` in [What each skill needs](#what-each-skill-needs) optionally use extra model CLIs, local
+packages, or API keys.
 
-Want to just try one? Pick a ✅ skill in the table below and follow
-[the easy install](#the-easy-way-no-command-line) — those need nothing beyond Claude Code.
+## What's inside (56 skills)
 
-## What's inside
+### Workflow, Planning & Quality Gates (12)
 
-| Skill              | What it does                                                                          |
-| ------------------ | ------------------------------------------------------------------------------------- |
-| `ai-native-check`  | Run the 4-Stage / 12-Question AI-Native Professional check before starting any task.  |
-| `auto-validate`    | Gate-first build pattern: write the proof-of-done gate before coding, loop on failure.|
-| `battle`           | Benchmark AI model combinations on the same coding task. Solo + pair + leaderboard.   |
-| `brief`            | Project-aware session briefing. Loads project-intel, decisions, deferred actions.     |
-| `codex-write`      | Delegate heavy code generation to Codex CLI while Claude orchestrates and reviews.    |
-| `council`          | Five-model strategic advisory with role-locked seats and a synthesis pass.            |
-| `crawl`            | Tiered web fetcher → clean markdown. Direct fetch (zero-setup) + optional Cloudflare. |
-| `deslop`           | Strip 22 common AI-writing tells from drafts (em-dashes, gift-wrapped endings, etc.). |
-| `dev`              | Unified 7-stage feature lifecycle backed by a local `docs/plans/<slug>.state.json`.  |
-| `evaluate-implementation` | Grade delivered code/diffs against source requirements for wiring, tests, & fidelity. |
-| `evaluate-plan`    | Coverage check on an implementation plan against its source requirements.             |
-| `fusion`           | Consolidate two model outputs into Consensus / Divergence / Discarded (no winner).    |
-| `gmail-attachment` | Send Gmail with file attachments via the google-workspace MCP — the route that works. |
-| [`interactive-workshop-builder`](skills/interactive-workshop-builder/SKILL.md) | Build a browser workspace for live decisions, source review, and shareable readbacks. |
-| `keyword-research` | Google Trends interest + related queries for SEO and content prioritization.          |
-| `meeting-prep`     | One researched briefing per upcoming meeting — reads your calendar, public web only.  |
-| `mode`             | Toggle single-LLM vs multi-LLM routing for skills that support delegation.            |
-| `model-scan`       | Scan provider APIs and docs to keep a project's model table current.                  |
-| `namecheap`        | Domain management via Namecheap's XML API (check, register, DNS, transfer, renew).    |
-| `pair-session`     | AI pair programming: Claude builds, a second model advises. Three styles.             |
-| `perf-loop`        | Disciplined measure → ONE change → remeasure → keep/revert optimization loop.         |
-| `plan`             | Research-first planning: parallel sub-agents explore the codebase, then a plan doc.   |
-| `salesforce-reports` | Create/clone/run/delete Salesforce Reports via the Analytics REST API + `sf` CLI.   |
-| `second-opinion`   | Independent code review via Codex CLI. Review, challenge, and consult modes.          |
-| `socratic`         | Questions-only thinking-partner mode (never drafts or proposes; logs Q&A to disk).    |
-| `update-machine`   | Safe parallel package sweep (brew/npm/pipx/uv) with accumulated upgrade-trap guards.  |
-| `writer`           | Flagship 6-stage writing pipeline: research → 1-by-1 interview → firewall → draft/QA. |
-| `youtube`          | Fetch any YouTube video's transcript and metadata as clean Markdown via `yt-dlp`.     |
+| Skill | What it does |
+| --- | --- |
+| [`ai-native-check`](skills/ai-native-check/SKILL.md) | 4-stage / 12-question AI-native alignment check before starting non-trivial work. |
+| [`auto-validate`](skills/auto-validate/SKILL.md) | Gate-first build loop: write a binary proof-of-done validation gate before coding. |
+| [`brainstorm`](skills/brainstorm/SKILL.md) | Explore requirements and options (WHAT and WHY, not HOW) before planning. |
+| [`brief`](skills/brief/SKILL.md) | Session briefing loading project context, decisions, and deferred actions. |
+| [`dev`](skills/dev/SKILL.md) | Unified 7-stage feature lifecycle tracked in `docs/plans/<slug>.state.json`. |
+| [`evaluate-implementation`](skills/evaluate-implementation/SKILL.md) | Audit delivered code and diffs against specs/plans for wiring, tests, and fidelity. |
+| [`evaluate-plan`](skills/evaluate-plan/SKILL.md) | Audit an implementation plan against its source spec across 3 independent gates. |
+| [`feature-branch-workflow`](skills/feature-branch-workflow/SKILL.md) | Set up a clean Git feature branch workflow before new implementation work. |
+| [`perf-loop`](skills/perf-loop/SKILL.md) | Disciplined measure -> ONE change -> remeasure -> keep/revert optimization loop. |
+| [`plan`](skills/plan/SKILL.md) | Research-first planning: parallel codebase exploration into a validated plan doc. |
+| [`tldr`](skills/tldr/SKILL.md) | Concise catch-up digest: TL;DR, what needs you, and whether to close the session. |
+| [`visualize-gaps`](skills/visualize-gaps/SKILL.md) | Single-file HTML coverage dashboard built from an `evaluate-plan` result. |
+
+### Multi-Model Workflows & Code Review (10)
+
+| Skill | What it does |
+| --- | --- |
+| [`battle`](skills/battle/SKILL.md) | Benchmark AI model combos (Claude, agy, Codex, Kimi, DeepSeek) on identical tasks. |
+| [`codex-write`](skills/codex-write/SKILL.md) | Delegate heavy code generation (50+ lines, tests, refactors) to Codex CLI. |
+| [`council`](skills/council/SKILL.md) | 5-model strategic advisory with role-locked seats and a synthesis pass. |
+| [`fusion`](skills/fusion/SKILL.md) | Consolidate two model outputs into Consensus / Divergence / Discarded (no winner). |
+| [`k3`](skills/k3/SKILL.md) | Fast second opinion from Kimi K3 via Kimi CLI or Moonshot API. |
+| [`mode`](skills/mode/SKILL.md) | Toggle single-LLM vs multi-LLM routing and inspect delegation usage stats. |
+| [`model-scan`](skills/model-scan/SKILL.md) | Scan provider APIs and docs for current models, specs, pricing, and deprecations. |
+| [`pair-session`](skills/pair-session/SKILL.md) | AI pair programming with a second-model advisor in Standard, TDD, or Strong-Style. |
+| [`review`](skills/review/SKILL.md) | Cross-family multi-model code review with P1/P2/P3 triage. |
+| [`second-opinion`](skills/second-opinion/SKILL.md) | Independent cross-model code review, adversarial challenge, or consult via Codex/agy. |
+
+### Safety, Workspace & Meta-Skills (8)
+
+| Skill | What it does |
+| --- | --- |
+| [`careful`](skills/careful/SKILL.md) | Guardrails warning before destructive commands (`rm -rf`, `DROP TABLE`, force-push). |
+| [`freeze`](skills/freeze/SKILL.md) | Lock `Edit` and `Write` calls to a single directory for the active session. |
+| [`learn`](skills/learn/SKILL.md) | Capture session corrections into persistent memory and deterministic guardrails. |
+| [`retro`](skills/retro/SKILL.md) | Mine merged PRs and session transcripts for doc gaps, standards, and tool waste. |
+| [`skill-audit`](skills/skill-audit/SKILL.md) | Audit installed skills for usage, broken symlinks, frontmatter schema, and seams. |
+| [`skill-creator`](skills/skill-creator/SKILL.md) | Scaffold and strictly validate `SKILL.md` skills with executable structure checks. |
+| [`unfreeze`](skills/unfreeze/SKILL.md) | Remove the directory edit restriction activated by `/freeze`. |
+| [`workspace-cleanup`](skills/workspace-cleanup/SKILL.md) | Clean temporary scripts, scratch caches, and test outputs before commits. |
+
+### Writing, Research & Web Intelligence (8)
+
+| Skill | What it does |
+| --- | --- |
+| [`crawl`](skills/crawl/SKILL.md) | Fetch web pages (including JS SPAs / HTTP 403) to markdown via direct fetch + CF. |
+| [`deep-research`](skills/deep-research/SKILL.md) | Run Perplexity Deep Research via Playwright browser automation or Agent API. |
+| [`deslop`](skills/deslop/SKILL.md) | Strip 27 AI writing tells across phrasing, rhythm, authenticity, and structure. |
+| [`keyword-research`](skills/keyword-research/SKILL.md) | Google Trends interest, related queries, and regional demand for SEO prioritization. |
+| [`medium-reader`](skills/medium-reader/SKILL.md) | Fetch or search Medium articles (including member-only) via an isolated profile. |
+| [`socratic`](skills/socratic/SKILL.md) | Questions-only thinking-partner mode (never drafts or proposes solutions). |
+| [`writer`](skills/writer/SKILL.md) | End-to-end 6-stage writing pipeline: research -> 1-by-1 interview -> draft & QA. |
+| [`youtube`](skills/youtube/SKILL.md) | Fetch YouTube transcripts and metadata as clean Markdown via `yt-dlp`. |
+
+### Visual Design, Presentations, Video & Print (7)
+
+| Skill | What it does |
+| --- | --- |
+| [`camera-movements`](skills/camera-movements/SKILL.md) | 46 AI cinematography moves with 5-slot prompt grammar and first-frame lock helpers. |
+| [`design-dna`](skills/design-dna/SKILL.md) | Extract color, typography, and spacing design tokens from a URL or stylesheet. |
+| [`hands-on-deck`](skills/hands-on-deck/SKILL.md) | Build, patch, reorder, merge, and visually verify `.pptx` decks cleanly. |
+| [`image`](skills/image/SKILL.md) | Generate or edit images via OpenAI (`gpt-image-2.6-sunburst`) or Gemini APIs. |
+| [`logo-creator`](skills/logo-creator/SKILL.md) | Design logos as editable SVG or raster with interactive preview and size exports. |
+| [`print-ready`](skills/print-ready/SKILL.md) | Preflight and fix print PDFs (bleed, trim, CMYK, DPI, fonts, ink, QR overlays). |
+| [`video-review`](skills/video-review/SKILL.md) | Post-render visual quality audit (Hook, Readability, Motion continuity, Duration). |
+
+### Infrastructure, Domains & Automation (6)
+
+| Skill | What it does |
+| --- | --- |
+| [`domains`](skills/domains/SKILL.md) | Unified router across domain registrars and DNS hosts (Cloudflare, Gandi, etc.). |
+| [`make`](skills/make/SKILL.md) | Make.com API v2 automation: scenarios, blueprints, webhooks, and n8n migration. |
+| [`muumuu`](skills/muumuu/SKILL.md) | Manage `.jp` / Japanese-market domains and DNS via Muumuu Domain REST API v2. |
+| [`namecheap`](skills/namecheap/SKILL.md) | Domain checks, registration, DNS, transfers, and pricing via Namecheap XML API. |
+| [`update-machine`](skills/update-machine/SKILL.md) | Safe package upgrades (brew/npm/pipx/uv/apt) with APFS headroom + trap guards. |
+| [`warmkeeper`](skills/warmkeeper/SKILL.md) | Session prompt-cache keep-alive with budgeted periodic wakeups. |
+
+### Business, Meetings & Communication (5)
+
+| Skill | What it does |
+| --- | --- |
+| [`gmail-attachment`](skills/gmail-attachment/SKILL.md) | Send Gmail messages with attachments via inline base64 or `gws`/MCP fallback. |
+| [`interactive-workshop-builder`](skills/interactive-workshop-builder/SKILL.md) | Local browser workspace for live decision workshops, reviews, and readbacks. |
+| [`meeting-prep`](skills/meeting-prep/SKILL.md) | Research upcoming external attendees from `.ics`/calendars using public web only. |
+| [`salesforce-reports`](skills/salesforce-reports/SKILL.md) | Create, clone, read, run, and delete Salesforce Reports via REST API + `sf` CLI. |
+| [`week-ahead`](skills/week-ahead/SKILL.md) | Plan an AE's sales week across Salesforce pipeline + Workspace and deliver via Slack. |
 
 ## What each skill needs
 
-Most need nothing beyond Claude Code. A few call another model, a key, or a Node package.
-
-| Skill | Claude Code alone? | For the full thing |
+| Skill | Zero-setup? | Extra tools, CLIs, or keys for full mode |
 | --- | --- | --- |
-| `ai-native-check`, `auto-validate`, `brief`, `deslop`, `dev`, `evaluate-implementation`, `evaluate-plan`, `mode`, `perf-loop`, `plan`, `socratic` | ✅ | — |
-| `writer` | ✅ | — (pairs well with `deslop` and `second-opinion` for review) |
-| `youtube` | — | `yt-dlp` and `jq` installed (`brew install yt-dlp jq`) |
-| `fusion` | ◑ partial | saved outputs work alone; Live mode needs two model CLIs |
-| `meeting-prep` | ✅ | — (Python 3 built-in; calendar read is optional — pasting works) |
-| `crawl` | ✅ basic | Node (`npx tsx`); Cloudflare keys for JS-heavy pages |
-| `update-machine` | ✅ | the package managers you already use (brew/npm/pipx/uv) |
-| `battle` | ◑ partial | Antigravity + Codex CLI to benchmark the full model field |
-| `council` | ◑ partial | access to the other models (their CLIs or API keys) |
-| `pair-session` | ◑ partial | a second-model CLI (Antigravity or Codex) |
-| `codex-write`, `second-opinion` | — | Codex CLI |
-| `keyword-research` | — | Node + the `google-trends-api` package |
-| `model-scan` | — | provider API keys, plus Node |
-| `namecheap` | — | a Namecheap API key |
-| `salesforce-reports` | — | the `sf` CLI and a Salesforce org |
-| `gmail-attachment` | — | the `google-workspace` MCP, authenticated to your Gmail |
+| `ai-native-check`, `auto-validate`, `brainstorm`, `brief`, `careful`, `deslop`, `dev`, `evaluate-implementation`, `evaluate-plan`, `feature-branch-workflow`, `freeze`, `learn`, `perf-loop`, `plan`, `retro`, `skill-audit`, `skill-creator`, `socratic`, `tldr`, `unfreeze`, `visualize-gaps`, `warmkeeper`, `workspace-cleanup`, `writer` | ✅ | — |
+| `camera-movements`, `design-dna`, `meeting-prep`, `update-machine` | ✅ | Python 3 built-in; `update-machine` uses installed `brew`/`apt`/`npm`/`pipx`/`uv` |
+| `crawl` | ✅ basic | Node (`npx tsx`); `CLOUDFLARE_*` env vars for JS-heavy / Cloudflare-blocked pages |
+| `fusion`, `mode` | ◑ partial | Saved outputs work standalone; live mode calls additional model CLIs/APIs |
+| `battle`, `council`, `pair-session`, `review`, `second-opinion` | ◑ partial | Second model CLI (`codex`, `agy`, etc.) or provider API keys |
+| `codex-write`, `k3` | — | `codex` CLI (for `codex-write`) or `kimi` CLI / `KIMI_API_KEY` (for `k3`) |
+| `hands-on-deck`, `interactive-workshop-builder`, `print-ready`, `video-review` | — | Node/Python media libs listed per skill (LibreOffice/Poppler/Playwright/PyMuPDF/ffmpeg) |
+| `deep-research`, `medium-reader` | — | Playwright / isolated Chromium profile (or `PERPLEXITY_API_KEY`) |
+| `keyword-research`, `model-scan`, `youtube` | — | Node + `google-trends-api` (`keyword-research`); provider keys (`model-scan`); `yt-dlp` + `jq` (`youtube`) |
+| `image`, `logo-creator` | — | `OPENAI_API_KEY` and/or `GEMINI_API_KEY` |
+| `domains`, `make`, `muumuu`, `namecheap` | — | Registrar/DNS/Make API token via env or `--setup` |
+| `gmail-attachment`, `salesforce-reports`, `week-ahead` | — | Workspace MCP / `gws` (`gmail-attachment`), `sf` CLI (`salesforce-reports`), Slack+Salesforce (`week-ahead`) |
 
-✅ works as-is &middot; ◑ works, but better with extra models &middot; — needs the listed setup first
+✅ works standalone &middot; ◑ partial standalone value, richer with extra models &middot; — requires listed setup
 
 ## Installation
 
-### The easy way (no command line)
+All skills use the portable `SKILL.md` convention so the same folder works across **Claude Code**, **OpenAI Codex CLI**, and **Antigravity**:
 
-You don't need git, or even a terminal.
+| Harness | Global skills directory | Project-local directory | Invocation |
+| --- | --- | --- | --- |
+| **Claude Code** | `~/.claude/skills/` | `.claude/skills/` | `/skill-name` |
+| **OpenAI Codex CLI** | `~/.agents/skills/` | `.agents/skills/` | `$skill-name` |
+| **Google Antigravity** | `~/.gemini/config/skills/` | `.agent/skills/` | `/skill-name` or natural language |
 
-**Option A — let Claude Code install it.** Open Claude Code and ask:
+### Option A — Ask your agent to install it
 
-> Install the `council` skill from https://github.com/eprouveze/claude-skills
+Open Claude Code, Codex CLI, or Antigravity and ask:
 
-Claude Code can fetch the files and put them in the right place for you. Swap `council` for
-whichever skill you want.
+> Install the `council` skill from https://github.com/eprouveze/agent-skills into my skills directory.
 
-**Option B — download the ZIP.**
+### Option B — Download ZIP (no git required)
 
-1. Click the green **Code** button near the top of
-   [this page](https://github.com/eprouveze/claude-skills), then **Download ZIP**
-   (direct link: [main.zip](https://github.com/eprouveze/claude-skills/archive/refs/heads/main.zip)).
-2. Unzip it.
-3. Copy the folder of the skill you want — for example `skills/council` — into your skills
-   folder: `~/.claude/skills/` for all projects, or `.claude/skills/` inside one project.
-4. Restart Claude Code.
+1. Download [main.zip](https://github.com/eprouveze/agent-skills/archive/refs/heads/main.zip) and unzip `agent-skills-main`.
+2. Copy the desired `skills/<name>/` folder into `~/.claude/skills/`, `~/.agents/skills/`, or `~/.gemini/config/skills/`.
+3. Restart your session or CLI so the skill catalog reloads.
 
-### With git (for developers)
-
-**Global (all projects):**
+### Option C — With git (for developers)
 
 ```bash
-git clone https://github.com/eprouveze/claude-skills.git ~/.claude/skills-source
-# Symlink or copy individual skills into ~/.claude/skills/
-ln -s ~/.claude/skills-source/skills/council ~/.claude/skills/council
+git clone https://github.com/eprouveze/agent-skills.git ~/.config/agent-skills-src
+# Link any skill cleanly into your harness directory:
+ln -s ~/.config/agent-skills-src/skills/council ~/.claude/skills/council
+ln -s ~/.config/agent-skills-src/skills/council ~/.agents/skills/council
 ```
 
-**Per-project:**
+Helper scripts with interactive credential setup accept `--help` and `--setup` (writing mode `0600` files under `~/.config/agent-skills/<skill>.env`, or `~/.config/claude-skills/<skill>.env` for earlier scripts, never into git):
 
 ```bash
-git clone https://github.com/eprouveze/claude-skills.git
-cp -r claude-skills/skills/council .claude/skills/council
-```
-
-After installation, restart Claude Code so the skill catalog refreshes.
-
-Skills with their own scripts include a `--setup` flow:
-
-```bash
+~/.claude/skills/domains/scripts/domains.py --setup
+~/.claude/skills/muumuu/scripts/mu_api.sh --setup
 ~/.claude/skills/namecheap/scripts/nc_api.sh --setup
-~/.claude/skills/model-scan/scripts/model-scan.ts --setup   # via `npx tsx`
-~/.claude/skills/salesforce-reports/scripts/sfreport.sh setup   # installs sf CLI if missing
-npx tsx ~/.claude/skills/crawl/scripts/crawl.ts --setup   # optional Cloudflare creds
+~/.claude/skills/k3/scripts/k3.sh --setup
 ```
 
 ## Before you run
 
-These are real tools, not toys — a few can spend money or change things on your systems:
+Several skills can spend money or mutate live infrastructure:
 
-- `namecheap` can **register, transfer, and renew domains**, which bills your account.
-- `salesforce-reports` can **delete** reports in your Salesforce org.
-- `update-machine` upgrades packages installed on your machine.
+- `domains`, `muumuu`, `namecheap` can **purchase/renew domains** and modify live DNS records.
+- `image` / `logo-creator` / `k3` (API mode) call metered paid APIs when keys are configured.
+- `salesforce-reports` can **delete** reports in your Salesforce org; `make` can update/run live scenarios.
+- `update-machine` upgrades packages on your OS.
 
-Treat them like any code off the internet: skim the skill's `SKILL.md` and any script under
-its `scripts/` folder before running. Every script accepts `--help`, and credential setup
-writes to `~/.config/claude-skills/<skill>.env` — never into the skill source.
-
-## Per-skill quick start
-
-- **battle** — `/battle Write a token-bucket rate limiter middleware`. Runs every
-  available model and pair. See `skills/battle/SKILL.md`.
-- **brief** — `/brief`. Loads project context for the current working directory. See
-  `skills/brief/SKILL.md`.
-- **codex-write** — `/codex-write Refactor the checkout route to support multi-currency`.
-  Delegates to Codex CLI. See `skills/codex-write/SKILL.md`.
-- **council** — `/council Should we migrate from REST to GraphQL?`. Five-seat advisory
-  with synthesis. See `skills/council/SKILL.md`.
-- **crawl** — `npx tsx skills/crawl/scripts/crawl.ts "https://example.com"`. Direct fetch
-  works with no setup; run `... --setup` (or set `CLOUDFLARE_*` env vars) to enable the
-  JS-rendering tier. See `skills/crawl/SKILL.md`.
-- **deslop** — `/deslop content/blog/my-post.mdx`. Scans for 22 AI-tell patterns. See
-  `skills/deslop/SKILL.md`.
-- **evaluate-plan** — `/evaluate-plan @prd.md`. Coverage report. See
-  `skills/evaluate-plan/SKILL.md`.
-- **gmail-attachment** — `/gmail-attachment Email this PDF to alice@example.com`.
-  Encodes the file and sends through the `google-workspace` MCP using the only working
-  route (inline base64). See `skills/gmail-attachment/SKILL.md`.
-- **keyword-research** — `npm i google-trends-api`, then
-  `npx tsx skills/keyword-research/scripts/keyword-research.ts --keywords "a, b, c"`. See
-  `skills/keyword-research/SKILL.md`.
-- **mode** — `/mode`, `/mode multi`, `/mode stats`. See `skills/mode/SKILL.md`.
-- **model-scan** — `/model-scan`. Refreshes the model table. See
-  `skills/model-scan/SKILL.md`.
-- **namecheap** — `/namecheap check example.com,example.net`. See
-  `skills/namecheap/SKILL.md`.
-- **pair-session** — `/pair-session build Refactor the auth module`. See
-  `skills/pair-session/SKILL.md`.
-- **plan** — `/plan Add multi-currency support to checkout`. Parallel research, then a
-  structured plan in `docs/plans/`. See `skills/plan/SKILL.md`.
-- **salesforce-reports** — `scripts/sfreport.sh setup --org myorg`, then `... list` /
-  `... clone --from <id> --name "Copy"` / `... delete <id> --yes`. Org-agnostic; optional
-  GAM Global Company filter. See `skills/salesforce-reports/SKILL.md`.
-- **second-opinion** — `/second-opinion review`. See `skills/second-opinion/SKILL.md`.
-- **update-machine** — `/update-machine`. Surveys + safely upgrades brew/npm/pipx/uv,
-  holding session-critical casks for confirmation. See `skills/update-machine/SKILL.md`.
-
-## Conventions
-
-- **`--help` and `--setup`** — every shipped script accepts `--help`; scripts that need
-  config accept `--setup` (writes to `~/.config/claude-skills/<skill>.env` where it
-  applies).
-- **SPDX headers** — every script carries `# SPDX-License-Identifier: MIT`.
-- **Env vars over config files** — credentials live in env vars, not in skill source.
-  `--setup` flows write them to `~/.config/claude-skills/<skill>.env` so the user does not
-  have to remember the names.
-- **Frontmatter** — every `SKILL.md` includes `version`, `last-updated`, and
-  `last-consolidated`. Bump `version` on body changes; refresh `last-consolidated` after a
-  learnings consolidation pass.
-- **Tone** — explain-the-why over MUST/NEVER imperatives. Specific, factual, no hype.
+Inspect each skill's `SKILL.md` and `scripts/` before running. Run `python3 scripts/validate-public-skills.py --strict` to verify schema conformance across all skills.
 
 ## How these skills self-improve
 
-Each skill ships with a lightweight feedback loop. Adopt it or ignore it — the skills
-work either way.
+Most skills ship a lightweight sidecar feedback loop that works across harnesses with plain text files:
 
-The pattern, in three pieces:
-
-1. **`learnings.md` sidecar** per skill. An append-only log of observations and
-   corrections, dated, one paragraph each. When a user corrects an output, that
-   correction lands here.
-2. **Consolidation pass** (weekly or when the log crosses ~100 bullets). Each entry gets
-   one fate: **apply** (merge into the SKILL.md body under Known gotchas, Anti-patterns,
-   or Validated patterns), **capture** (leave it in the log), or **dismiss** (delete).
-   Bump `last-consolidated:` in frontmatter.
-3. **Golden cases** for skills with crisp pass/fail criteria (`namecheap`, `model-scan`,
-   `evaluate-plan`, `council`, `battle`). When a golden case that previously passed starts
-   failing, that is a signal that consolidation needs to happen sooner rather than later.
-
-Triggers to consolidate: explicit user correction (2–3 on the same theme is the loudest
-signal), a novel input category recurring, the underlying model version changing, or a
-breaking change in an external CLI the skill calls — including vendor renames (e.g., the
-Gemini CLI → Antigravity CLI (`agy`) transition in May 2026, applied across this repo in
-[v0.1.1: agy migration]).
-
-The pattern is intentionally minimal. It does not require a runtime, a database, or any
-tooling beyond text files. Edit `learnings.md` by hand; consolidate by hand; trust the
-SKILL.md body as the source of truth.
+1. **`learnings.md` sidecar** — append-only dated observations whenever an agent hits an edge case or correction.
+2. **Consolidation pass (`/learn`)** — promote durable lessons into `SKILL.md` or `references/` and delete noise.
+3. **`golden/` test cases** — deterministic fixtures (`battle`, `council`, `evaluate-plan`, `model-scan`, `namecheap`, `salesforce-reports`) catching regressions.
 
 ## Related
 
-- **[heartbeat](https://github.com/eprouveze/heartbeat)** — an autonomous work loop for a
-  Claude Code session: it wakes itself, reads ground truth, advances one item per tick
-  inside a hard envelope, and queues anything irreversible to a human. It's a separate repo
-  rather than a skill here because it's a small runtime system (a tick-protocol skill plus a
-  launcher, board template, durability check, and an off-machine liveness watchdog).
-
-## Contributing
-
-Adding a skill:
-
-1. Create `skills/<name>/SKILL.md` with frontmatter: `name`, `description`,
-   `allowed-tools`, `version`, `last-updated`, `last-consolidated`.
-2. If the skill calls an external CLI or API, vendor any helper scripts under
-   `skills/<name>/scripts/`. Add SPDX headers and a `--help` flag at minimum.
-3. Include sections for Known gotchas, Anti-patterns, Validated patterns, and a
-   Self-improvement section pointing at `learnings.md`.
-4. Create `skills/<name>/learnings.md` from the template (see any existing skill).
-5. If the skill has clear pass/fail criteria, add `skills/<name>/golden/` with a
-   `README.md` describing the cases.
-
-Editing an existing skill: bump `version`, update `last-updated`, log the rationale in
-that skill's `learnings.md` if the change came from an observation.
+- **[heartbeat](https://github.com/eprouveze/heartbeat)** — an autonomous work loop runtime for AI coding sessions (tick-protocol skill, launcher, durable board state, and off-machine watchdog).
 
 ## License
 
-MIT. See [LICENSE](LICENSE). Copyright Emmanuel Prouveze.
+MIT License. See [LICENSE](LICENSE).
+Copyright (c) 2026 Emmanuel Prouveze.
 
 ## Credits
 
-The self-improvement pattern is adapted from prior work by others — MindStudio's
-`learnings.md` pattern, ChristopherA's bootstrap-skill gist (the rule-bloat warning),
-Reflexion (verbal self-reflection), DSPy/BootstrapFewShot + MIPROv2 (gated promotion +
-reserved baseline), and GEPA (natural-language critique over examples). The synthesis
-above is mine; the underlying ideas are not.
+The `learnings.md` self-improvement pattern builds on public prior art (MindStudio, ChristopherA's bootstrap-skill notes, Reflexion, DSPy, GEPA). Upstream MIT-licensed skills bundled cleanly with attribution include `hands-on-deck` (`Copyright (c) 2026 Every Consulting`) and `make` (`Copyright (c) 2026 Daniel Rudaev @ D1DX`).

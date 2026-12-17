@@ -1,19 +1,14 @@
 ---
 name: salesforce-reports
-description: >
-  Create, clone, read, run, and delete Salesforce Reports from the command line via the
-  Analytics REST API, driven by the Salesforce CLI (`sf`). Org-agnostic — works against any
-  org you've authed with `sf`. Includes a `--setup` flow (installs the sf CLI if missing,
-  saves a default org/API version, and an optional Global Company filter for GAM roles).
-  Use when the user says "create a Salesforce report", "clone a report", "generate a report
-  via sf CLI", "list/run/delete reports", "report API", or "Analytics REST reports".
+description: "Create, clone, read, run, and delete Salesforce Reports via Analytics REST API and sf CLI with optional Global Company filtering. Use on 'create a Salesforce report', 'clone a report', 'list/run/delete reports', or 'report API'."
 allowed-tools: Read, Write, Edit, Bash, Glob, Grep, AskUserQuestion
 user-invocable: true
-version: 0.2.0
-last-updated: 2026-06-06
-last-consolidated: 2026-06-06
+effort: medium
 metadata:
   author: Emmanuel Prouveze
+  version: "0.2.0"
+  last-updated: "2026-12-17"
+  last-consolidated: "2026-06-06"
   argument-hint: "[setup|list|types|get|run|create|clone|delete] [args]"
 ---
 
@@ -30,9 +25,9 @@ Everything routes through one script: `scripts/sfreport.sh`.
 ## Quick start
 
 ```bash
-S=~/.claude/skills/salesforce-reports/scripts/sfreport.sh
+S="scripts/sfreport.sh"   # or <installed-skill-dir>/scripts/sfreport.sh
 
-"$S" setup --org org62        # installs sf CLI if missing, saves config, checks auth
+"$S" setup --org myorg        # installs sf CLI if missing, saves config, checks auth
 "$S" list                     # all reports you can see
 "$S" types                    # report types (the 'type' you pass to create)
 "$S" get  <id> --describe     # a report's metadata (filters, columns, format)
@@ -139,7 +134,7 @@ Two create paths, in order of reliability:
   even when the Analytics DELETE succeeds; the SObject path enforces different rights. Delete
   reports via the Analytics endpoint (`sfreport.sh delete`).
 - **Hardcoding an org alias.** The skill is org-agnostic; pass `--org` or save one via
-  `setup`. Don't bake `org62` into callers.
+  `setup`. Don't bake an org alias into callers.
 - **Treating `sf commands | grep report` hits as report CRUD.** Those are package/deploy
   *status* commands (`package version report`, `project deploy report`). Unrelated.
 - **Bare-create then expecting data.** A `create` without columns is empty by design — clone
@@ -147,7 +142,7 @@ Two create paths, in order of reliability:
 
 ## Validated patterns
 
-- Clone → verify returned 18-char Id → use/delete. Verified on org62: create HTTP 200,
+- Clone → verify returned 18-char Id → use/delete. Verified end-to-end: create HTTP 200,
   delete HTTP 204, post-delete `get` → `NOT_FOUND`.
 - `setup --check-only` as a CI/pre-flight gate before any report automation.
 - GAM scoping by re-pointing one `reportFilters` entry on clone, rather than rebuilding the

@@ -1,10 +1,15 @@
 ---
 name: week-ahead
-description: "Plan an AE's sales week across their whole Salesforce pipeline and deliver it as a Slack canvas DM. TRIGGER when: the user asks for a 'week ahead', a Monday-morning pipeline plan, a per-deal action plan across their open opportunities, or a sales planning brief built from Org62/Salesforce + Gmail + Slack. Works for any AE (self or on behalf of another), in any language, and can run as a visible /workflows fan-out. DO NOT TRIGGER when: the user wants a single-deal brief only (no whole-book scope), or wants to actually execute actions (this is read-only/planning only)."
+description: "Plan an AE's sales week across their Salesforce pipeline and deliver it as a Slack canvas DM from Org62, Gmail, Slack, and Drive. Use on 'week ahead', Monday pipeline plans, or per-deal action briefs."
 license: MIT
 compatibility: "Requires MCP connectors: Org62 (Salesforce Sobject-Read), google-workspace (Gmail/Drive), Slack. Read-only on all data sources."
+user-invocable: true
+effort: medium
 metadata:
-  version: "1.0"
+  author: Emmanuel Prouveze
+  version: "1.0.0"
+  last-updated: "2026-12-17"
+  last-consolidated: "2026-12-17"
 ---
 
 # week-ahead: AE pipeline planner → Slack canvas
@@ -74,7 +79,7 @@ invoked from) so each project's artifacts live with the project. Override via `a
 Layout: one **subfolder per run**, plus a top-level `runs.jsonl` index:
 
 ```
-<artifactDir>/                                 # e.g. ~/Dev/my-project/week-ahead/
+<artifactDir>/                                 # e.g. ~/projects/my-project/week-ahead/
   README.md                                    # explains layout (auto-written if missing)
   runs.jsonl                                   # top-level index — one JSONL line per run with {ts, ae, folder, totals, canvasUrl}
   <YYYY-MM-DD>-<AE-Name>/                      # per-run subfolder, e.g. 2026-06-21-Jane-Doe/

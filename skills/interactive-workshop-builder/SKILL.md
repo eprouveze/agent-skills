@@ -1,6 +1,13 @@
 ---
 name: interactive-workshop-builder
-description: Build and run a local, browser-based decision workshop across one or more sessions. Use for live clause or catalog reviews, participant feedback, recovery, next-session recaps, and a jointly reviewed Term Sheet, mutual action plan, or decision record.
+description: "Build and run a local, browser-based decision workshop across one or more sessions. Use for live clause or catalog reviews, participant feedback, recaps, and jointly reviewed decision records or term sheets."
+user-invocable: true
+effort: medium
+metadata:
+  author: Emmanuel Prouveze
+  version: "1.0.0"
+  last-updated: "2026-12-17"
+  last-consolidated: "2026-12-17"
 ---
 
 # Interactive Workshop Builder

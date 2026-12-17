@@ -1,18 +1,21 @@
 ---
 name: ai-native-check
-description: "Run the 4-Stage / 12-Question AI-Native Professional check before starting a task or project (Expand capability -> Exercise stewardship -> Preserve human agency -> Multiply impact). Works for both builders and non-technical knowledge workers. Use on '/ai-native-check', '12 questions', 'ai-native framework'."
+description: "Run the 4-stage / 12-question AI-native check before starting work (capability, stewardship, human agency, impact). Use on 'ai-native-check', '12 questions', or 'ai-native framework'."
 allowed-tools: Read, Write
 user-invocable: true
+effort: low
 metadata:
+  author: Emmanuel Prouveze
   version: "1.0.0"
-  author: eprouveze
+  last-updated: "2026-12-17"
+  last-consolidated: "2026-12-17"
 ---
 
 # /ai-native-check — 12 Questions for Everyday Work
 
 > *"The ultimate objective is not to maximize your use of AI. It is to maximize the value of your work."*
 
-Use this lightweight pre-task discipline before starting a non-trivial deliverable, strategy doc, customer workflow, or coding task.
+Use this lightweight pre-task discipline before starting a non-trivial deliverable, strategy doc, customer workflow, or coding task. Works across Claude Code, Codex CLI, and Antigravity.
 
 ---
 
@@ -39,7 +42,7 @@ Use this lightweight pre-task discipline before starting a non-trivial deliverab
 ---
 
 ## How to Run This Skill
-When invoked on a task `<task>`:
+When invoked on `<task>`:
 1. Ask the user to briefly confirm any **Trust** boundary (sensitive data / approved tools) if unclear.
 2. Give a crisp **4-stage action brief** (max 12 bullets): what to automate, what blind spots to spar on, what 2–3 claims/checks require independent verification, what human element stays strictly manual, and what reusable asset can come out of it.
 3. Close with the loop reminder: **Try -> Verify -> Measure -> Share -> Refine.**
