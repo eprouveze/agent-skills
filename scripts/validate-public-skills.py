@@ -44,7 +44,7 @@ P3_PATTERNS = [
     (r"~/Dev/lex|~/fleet/|~/Documents/Dev", "P3: private local checkout path"),
     (r"cockpit\.goldencorpus|anamnesis\.goldencorpus|eink\.goldencorpus", "P3: private endpoint"),
     (r"76\.13\.180\.156|c-3bf14a86", "P3: internal IP or card ID"),
-    (r"gam_forecast|check_crma|\bOrg62\b|fix/crma", "P3: employer CRM artifact"),
+    (r"gam_forecast|check_crma|\bOrg62\b|org62\.lightning|fix/crma|\bNTT\b", "P3: employer/client CRM artifact"),
     (r"~/.claude/scripts/cli-capability-probe\.py|~/lex/", "P3: unbundled private script/repo path"),
 ]
 
@@ -71,8 +71,6 @@ def check_text_leaks() -> list[str]:
             if re.match(r"^\s*(author:\s*Emmanuel\s+Prouv[eè]ze|#\s*SPDX-FileCopyrightText:.*Emmanuel\s+Prouv[eè]ze|Copyright\b.*Emmanuel\s+Prouv[eè]ze)", line):
                 continue
             if re.search(r"英語版\s*\[README\.md\].*Copyright\s+Emmanuel\s+Prouveze", line):
-                continue
-            if str(rel).startswith("skills/week-ahead/") and "Org62" in line:
                 continue
             for pat, label in P1_PATTERNS + P2_PATTERNS + P3_PATTERNS:
                 if re.search(pat, sanitized, re.IGNORECASE if "emmanuel" in pat.lower() or "goldencorpus" in pat.lower() else 0):

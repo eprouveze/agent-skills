@@ -282,8 +282,8 @@ cmd_setup() {  # interactive config writer; non-interactive via flags
     echo "Optional — Global Company filter. Useful for GAM / global-account-manager"
     echo "roles that scope reports to one global parent account. Leave blank for any"
     echo "other role."
-    [[ -z "$in_gc" ]]    && read -r -p "  Default Global Company value (e.g. 'NTT, Inc.') [${GLOBAL_COMPANY:-}]: " in_gc || true
-    [[ -z "$in_gccol" ]] && read -r -p "  Filter column API name (e.g. Account.Global_Company__c) [${GC_COLUMN_DEFAULT:-}]: " in_gccol || true
+    [[ -z "$in_gc" ]]    && read -r -p "  Default Global Company value (e.g. 'Acme Corp') [${GLOBAL_COMPANY:-}]: " in_gc || true
+    [[ -z "$in_gccol" ]] && read -r -p "  Filter column API name (e.g. Account.Parent_Group__c) [${GC_COLUMN_DEFAULT:-}]: " in_gccol || true
   fi
 
   # Apply (flag/prompt wins; else keep current).
@@ -361,8 +361,8 @@ GLOBAL OPTIONS
 GLOBAL COMPANY FILTER (GAM roles only)
   Global Account Managers scope reports to one global parent account. Configure a
   default once (\`$PROG setup\`) and every clone can re-point that filter:
-     $PROG clone --from <id> --name "NTT Pipeline" \\
-           --gc "NTT, Inc." --gc-column Account.Global_Company__c
+     $PROG clone --from <id> --name "Global Pipeline" \\
+           --gc "Acme Corp" --gc-column Account.Parent_Group__c
   Non-GAM roles can ignore this entirely — leave it blank at setup.
   Find the right column on a report:
      $PROG get <id> --describe | python3 -c \\

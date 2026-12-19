@@ -2,7 +2,7 @@
 
 > 🇯🇵 日本語版: [README.ja.md](README.ja.md) ・ かんたんインストール手順（git不要）: [INSTALL.ja.md](INSTALL.ja.md)
 
-A collection of **56 cross-harness AI agent skills** following the open
+A collection of **55 cross-harness AI agent skills** following the open
 [Agent Skills](https://agentskills.io) format — compatible with
 [Claude Code](https://docs.claude.com/en/docs/claude-code/overview),
 [OpenAI Codex CLI](https://developers.openai.com/codex/skills), and
@@ -23,7 +23,7 @@ Prompt-only skills work immediately with zero terminal setup or API keys. Skills
 `—` in [What each skill needs](#what-each-skill-needs) optionally use extra model CLIs, local
 packages, or API keys.
 
-## What's inside (56 skills)
+## What's inside (55 skills)
 
 ### Workflow, Planning & Quality Gates (12)
 
@@ -106,7 +106,7 @@ packages, or API keys.
 | [`update-machine`](skills/update-machine/SKILL.md) | Safe package upgrades (brew/npm/pipx/uv/apt) with APFS headroom + trap guards. |
 | [`warmkeeper`](skills/warmkeeper/SKILL.md) | Session prompt-cache keep-alive with budgeted periodic wakeups. |
 
-### Business, Meetings & Communication (5)
+### Business, Meetings & Communication (4)
 
 | Skill | What it does |
 | --- | --- |
@@ -114,7 +114,6 @@ packages, or API keys.
 | [`interactive-workshop-builder`](skills/interactive-workshop-builder/SKILL.md) | Local browser workspace for live decision workshops, reviews, and readbacks. |
 | [`meeting-prep`](skills/meeting-prep/SKILL.md) | Research upcoming external attendees from `.ics`/calendars using public web only. |
 | [`salesforce-reports`](skills/salesforce-reports/SKILL.md) | Create, clone, read, run, and delete Salesforce Reports via REST API + `sf` CLI. |
-| [`week-ahead`](skills/week-ahead/SKILL.md) | Plan an AE's sales week across Salesforce pipeline + Workspace and deliver via Slack. |
 
 ## What each skill needs
 
@@ -131,7 +130,7 @@ packages, or API keys.
 | `keyword-research`, `model-scan`, `youtube` | — | Node + `google-trends-api` (`keyword-research`); provider keys (`model-scan`); `yt-dlp` + `jq` (`youtube`) |
 | `image`, `logo-creator` | — | `OPENAI_API_KEY` and/or `GEMINI_API_KEY` |
 | `domains`, `make`, `muumuu`, `namecheap` | — | Registrar/DNS/Make API token via env or `--setup` |
-| `gmail-attachment`, `salesforce-reports`, `week-ahead` | — | Workspace MCP / `gws` (`gmail-attachment`), `sf` CLI (`salesforce-reports`), Slack+Salesforce (`week-ahead`) |
+| `gmail-attachment`, `salesforce-reports` | — | Workspace MCP / `gws` (`gmail-attachment`), `sf` CLI (`salesforce-reports`) |
 
 ✅ works standalone &middot; ◑ partial standalone value, richer with extra models &middot; — requires listed setup
 

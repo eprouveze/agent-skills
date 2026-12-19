@@ -2,7 +2,7 @@
 
 # Agent Skills（エージェント・スキル集）
 
-[Agent Skills](https://agentskills.io) 仕様に準拠した **56 個のクロスハーネス AI スキル集**です。
+[Agent Skills](https://agentskills.io) 仕様に準拠した **55 個のクロスハーネス AI スキル集**です。
 [Claude Code](https://docs.claude.com/ja/docs/claude-code/overview)、[OpenAI Codex CLI](https://developers.openai.com/codex/skills)、[Google Antigravity](https://antigravity.google) に対応しています。マルチ LLM ワークフロー、計画・実装カバレッジ検証、文章品質改善、画像/資料/動画/印刷メディア、ドメイン・SaaS 運用まで幅広くカバーします。MIT ライセンス。
 
 > **初めての方へ** — まずは [インストール手順（日本語）](INSTALL.ja.md) をご覧ください。
@@ -18,7 +18,7 @@
 
 ---
 
-## 何が入っているか（全 56 スキル）
+## 何が入っているか（全 55 スキル）
 
 ### ワークフロー・計画・品質ゲート（12）
 
@@ -101,7 +101,7 @@
 | [`update-machine`](skills/update-machine/SKILL.md) | APFS 空き容量ゲート・罠回避ガード付きの安全な brew/npm/pipx/uv/apt 更新。 |
 | [`warmkeeper`](skills/warmkeeper/SKILL.md) | 作業小休止中にプロンプトキャッシュを維持する予算管理型ウェイクアップ。 |
 
-### ビジネス・会議・連携（5）
+### ビジネス・会議・連携（4）
 
 | スキル | 何をするか |
 | --- | --- |
@@ -109,7 +109,6 @@
 | [`interactive-workshop-builder`](skills/interactive-workshop-builder/SKILL.md) | 会議の論点比較・参加者フィードバック・共有議事録を作るローカル Web 画面。 |
 | [`meeting-prep`](skills/meeting-prep/SKILL.md) | カレンダー / `.ics` から公開 Web 情報のみを用いて社外会議の事前ブリーフィングを作成。 |
 | [`salesforce-reports`](skills/salesforce-reports/SKILL.md) | Analytics REST API ＋ `sf` CLI で Salesforce レポートを作成・複製・実行・削除。 |
-| [`week-ahead`](skills/week-ahead/SKILL.md) | Salesforce パイプラインと連携ツールから営業の週間計画をまとめ Slack DM で配信。 |
 
 ---
 
@@ -128,7 +127,7 @@
 | `keyword-research`, `model-scan`, `youtube` | — | Node + `google-trends-api`、プロバイダ API キー、`yt-dlp` + `jq` |
 | `image`, `logo-creator` | — | `OPENAI_API_KEY` および/または `GEMINI_API_KEY` |
 | `domains`, `make`, `muumuu`, `namecheap` | — | 各 API トークン（環境変数または `--setup`） |
-| `gmail-attachment`, `salesforce-reports`, `week-ahead` | — | Google Workspace MCP/`gws`、`sf` CLI、Salesforce + Slack 連携 |
+| `gmail-attachment`, `salesforce-reports` | — | Google Workspace MCP/`gws`、`sf` CLI |
 
 ✅ そのまま動く ・ ◑ 動くが追加モデルがあるとより良い ・ — 上記の準備が先に必要
 

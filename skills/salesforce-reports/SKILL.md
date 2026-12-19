@@ -59,7 +59,7 @@ Non-interactive form for scripts/CI:
 
 ```bash
 "$S" setup --org myorg --api 62.0 --check-only      # check, don't write config
-"$S" setup --org myorg --global-company "NTT, Inc." --gc-column Account.Global_Company__c
+"$S" setup --org myorg --global-company "Acme Corp" --gc-column Account.Parent_Group__c
 ```
 
 ## Global Company filter (GAM roles)
@@ -68,8 +68,8 @@ A **Global Account Manager** scopes reports to a single global parent account. T
 can re-point that filter on any clone so you don't hand-edit metadata:
 
 ```bash
-"$S" clone --from <id> --name "NTT Pipeline" \
-      --gc "NTT, Inc." --gc-column Account.Global_Company__c
+"$S" clone --from <id> --name "Global Pipeline" \
+      --gc "Acme Corp" --gc-column Account.Parent_Group__c
 ```
 
 Configure a default once at `setup` (`GLOBAL_COMPANY` + `GC_COLUMN_DEFAULT`) and every clone
