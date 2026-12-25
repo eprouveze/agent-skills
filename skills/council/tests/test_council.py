@@ -105,6 +105,21 @@ class Council(unittest.TestCase):
         self.assertEqual((s["kind"], s["answered"], s["asked"]), ("council", 3, 3))
         self.assertTrue((self.d / "out" / "theorist.earlier-2.md").exists())
 
+    def test_a_retry_with_another_question_or_an_own_seat_is_refused(self):
+        self.fake("codex", self.codex)
+        args = ("run", str(self.d / "q.md"), "--out", str(self.d / "out"))
+        self.run_it(*args)
+        (self.d / "q.md").write_text("Another question", encoding="utf-8")
+        self.assertIn("different question", self.run_it(*args, "--seats", "validator").stderr)
+        self.assertIn("same family", self.run_it(*args, "--seats", "validator", "--synthesiser", "openai").stderr)
+
+    def test_a_broken_key_never_reaches_the_status_file(self):
+        self.run_it("run", str(self.d / "q.md"), "--out", str(self.d / "out"), "--seats", "engineer",
+                    DEEPSEEK_API_KEY="sk-secret\nvalue")
+        text = (self.d / "out" / "seat-status.json").read_text()
+        self.assertIn("[key]", text)
+        self.assertNotIn("secret", text)
+
     def test_raw_sends_only_the_file(self):
         self.fake("agy", self.agy)
         self.run_it("run", str(self.d / "q.md"), "--out", str(self.d / "out"), "--seats", "theorist", "--raw")

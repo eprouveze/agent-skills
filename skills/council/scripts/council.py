@@ -20,6 +20,7 @@ Python 3.9+, no packages to install.
 """
 import argparse
 import concurrent.futures as cf
+import hashlib
 import json
 import os
 import shutil
@@ -122,7 +123,12 @@ def seat_job(name, seat, question, out, timeout, max_tokens, raw=False):
     except subprocess.TimeoutExpired:
         row["error"] = f"no answer after {timeout} s"
     except Exception as e:  # one broken seat must not stop the others
-        row["error"] = f"{type(e).__name__}: {e}"[:500]
+        message = f"{type(e).__name__}: {e}"
+        for s in SEATS.values():  # a malformed key can be quoted in the error
+            key = env(s.get("key", "")) or ""
+            for form in {key, key.strip(), repr(key)[1:-1]} - {""}:
+                message = message.replace(form, "[key]")
+        row["error"] = message[:500]
     row["seconds"] = round(time.monotonic() - t, 1)
     return row
 
@@ -174,16 +180,23 @@ def main(argv=None):
         bad = [n for n in names if n not in every]
         if bad:
             ap.error(f"unknown seat: {', '.join(bad)} (known: {', '.join(every)})")
+        own = [n for n in names if n in SEATS and SEATS[n]["family"] == a.synthesiser]
+        if own:
+            ap.error(f"{', '.join(own)}: same family as the synthesiser, so not an outside opinion")
         chosen = {n: every[n] for n in names}
     else:
         chosen = seats_for(a.synthesiser)
     ready = {n: s for n, s in chosen.items() if not missing(s)}
     out = Path(a.out)
     kept = []
+    asked_about = hashlib.sha256(question.encode()).hexdigest()
     if (out / "seat-status.json").exists():
         if not a.seats:
             ap.error(f"{out} already holds a session: use a new folder, or --seats NAME to retry a seat")
-        kept = [r for r in json.loads((out / "seat-status.json").read_text(encoding="utf-8"))["seats"] if r["seat"] not in chosen]
+        before = json.loads((out / "seat-status.json").read_text(encoding="utf-8"))
+        if before.get("question_sha256") != asked_about:
+            ap.error(f"{out} holds answers to a different question: use a new folder")
+        kept = [r for r in before["seats"] if r["seat"] not in chosen]
         again = [n for n in chosen if (out / f"{n}.md").exists()]
         for n in again:  # keep the earlier answer
             k = 1
@@ -201,7 +214,7 @@ def main(argv=None):
             print(f"{'answered' if r['ok'] else 'FAILED  '} {r['seat']} {r['seconds']} s {r.get('error', '')}", file=sys.stderr, flush=True)
     kind = verdict(rows, a.synthesiser)
     ok = [r for r in rows if r["ok"]]
-    status = {"kind": kind, "answered": len(ok), "asked": sum(not r.get("error", "").startswith("not asked") for r in rows), "families": sorted({r["family"] for r in ok}), "seats": rows}
+    status = {"question_sha256": asked_about, "kind": kind, "answered": len(ok), "asked": sum(not r.get("error", "").startswith("not asked") for r in rows), "families": sorted({r["family"] for r in ok}), "seats": rows}
     (out / "seat-status.json").write_text(json.dumps(status, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(json.dumps({k: status[k] for k in ("kind", "answered", "asked", "families")}))
     return 0 if any(r["ok"] and r["seat"] in chosen for r in rows) else 1

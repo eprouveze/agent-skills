@@ -15,6 +15,8 @@ All optional. Defaults checked on 2026-12-25.
 | `COUNCIL_ENGINEER_MODEL` | `deepseek-flash` | engineer |
 | `COUNCIL_CLAUDE_MODEL` | the Claude Code default | audience, sceptic, builder (used only when no other company can answer) |
 
+In this file `council.py` means `python3 scripts/council.py`, run from this skill's folder. Retry one seat at a time: two retries at once in the same folder can overwrite each other's status.
+
 `council.py run` options: `--seats a,b` (only these), `--timeout 600` (seconds per seat), `--max-tokens 6000` (limit for the API seats), `--synthesiser` (which family writes the synthesis: its seats are not asked), `--raw` (send the file as it is, for the modes below that bring their own role).
 
 To add another OpenAI-compatible provider, add a row to `SEATS` and a role to `ROLES` in `scripts/council.py`.
@@ -61,7 +63,7 @@ Two-round adversarial debate.
    - What did another seat see that you missed? (Name the seat.)
    - What do you disagree with, and why? (Name the seat.)
    - What is your revised recommendation?
-   Then `council.py run $D/r2-prompt.md --out $D/r2 --raw`. A very long prompt (over about 120 KB) does not fit the theorist's command line on Linux: shorten the Round 1 answers.
+   Then `council.py run $D/r2-prompt.md --out $D/r2` (without `--raw`, so that each seat keeps its role). A very long prompt (over about 120 KB) does not fit the theorist's command line on Linux: shorten the Round 1 answers.
 3. **Synthesis:** Weight R2 more heavily than R1 and include:
    - `## What shifted between rounds` table (`Seat | R1 position | R2 revision | Shifted? | Moved toward`)
    - `## Consensus after debate (R2)` and `## Surviving disagreements`
