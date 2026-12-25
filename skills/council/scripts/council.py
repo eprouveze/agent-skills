@@ -201,10 +201,10 @@ def main(argv=None):
             print(f"{'answered' if r['ok'] else 'FAILED  '} {r['seat']} {r['seconds']} s {r.get('error', '')}", file=sys.stderr, flush=True)
     kind = verdict(rows, a.synthesiser)
     ok = [r for r in rows if r["ok"]]
-    status = {"kind": kind, "answered": len(ok), "asked": len(rows), "families": sorted({r["family"] for r in ok}), "seats": rows}
+    status = {"kind": kind, "answered": len(ok), "asked": sum(not r.get("error", "").startswith("not asked") for r in rows), "families": sorted({r["family"] for r in ok}), "seats": rows}
     (out / "seat-status.json").write_text(json.dumps(status, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(json.dumps({k: status[k] for k in ("kind", "answered", "asked", "families")}))
-    return 0 if ok else 1
+    return 0 if any(r["ok"] and r["seat"] in chosen for r in rows) else 1
 
 
 if __name__ == "__main__":

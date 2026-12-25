@@ -44,7 +44,7 @@ class Council(unittest.TestCase):
         r = self.run_it("run", str(self.d / "q.md"), "--out", str(self.d / "out"))
         self.assertEqual(r.returncode, 0, r.stderr)
         s = self.status()
-        self.assertEqual((s["kind"], s["answered"], s["asked"], s["families"]), ("council", 3, 5, ["google", "openai"]))
+        self.assertEqual((s["kind"], s["answered"], s["asked"], s["families"]), ("council", 3, 3, ["google", "openai"]))
         for seat in ("theorist", "validator", "diagnostician"):
             self.assertIn('Should we "ship" $HOME `now`?', (self.d / "out" / f"{seat}.md").read_text())
         why = {x["seat"]: x.get("error") for x in s["seats"]}
@@ -98,11 +98,12 @@ class Council(unittest.TestCase):
         args = ("run", str(self.d / "q.md"), "--out", str(self.d / "out"))
         self.run_it(*args)
         self.assertEqual(self.status()["kind"], "second opinion")
+        self.assertEqual(self.run_it(*args, "--seats", "theorist").returncode, 1)
         self.fake("agy", self.agy)
-        self.run_it(*args, "--seats", "theorist")
+        self.assertEqual(self.run_it(*args, "--seats", "theorist").returncode, 0)
         s = self.status()
-        self.assertEqual((s["kind"], s["answered"], s["asked"]), ("council", 3, 5))
-        self.assertTrue((self.d / "out" / "theorist.earlier-1.md").exists())
+        self.assertEqual((s["kind"], s["answered"], s["asked"]), ("council", 3, 3))
+        self.assertTrue((self.d / "out" / "theorist.earlier-2.md").exists())
 
     def test_raw_sends_only_the_file(self):
         self.fake("agy", self.agy)
