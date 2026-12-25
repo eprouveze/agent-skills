@@ -43,7 +43,7 @@
 | --- | --- |
 | [`battle`](skills/battle/SKILL.md) | 同一コーディング課題で複数 AI モデル・ペアの速度・コスト・品質をベンチマーク。 |
 | [`codex-write`](skills/codex-write/SKILL.md) | 大規模コード生成・テスト・リファクタを Codex CLI に委譲しレビュー。 |
-| [`council`](skills/council/SKILL.md) | 役割固定の 5 モデル戦略会議＋統合レポート。 |
+| [`council`](skills/council/SKILL.md) | 異なる会社のモデル最大 5 つが、固定の役割で同じ質問に答え、最後に統合レポート。モデルが少なくても使えます。 |
 | [`fusion`](skills/fusion/SKILL.md) | 2 モデルの出力を「合意 / 分岐 / 却下」に統合（勝敗は決めない）。 |
 | [`k3`](skills/k3/SKILL.md) | Kimi K3（Kimi CLI または Moonshot API）から高速セカンドオピニオンを取得。 |
 | [`mode`](skills/mode/SKILL.md) | 単一 LLM / マルチ LLM ルーティングの切り替えと利用統計確認。 |

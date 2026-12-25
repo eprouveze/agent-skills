@@ -48,7 +48,7 @@ packages, or API keys.
 | --- | --- |
 | [`battle`](skills/battle/SKILL.md) | Benchmark AI model combos (Claude, agy, Codex, Kimi, DeepSeek) on identical tasks. |
 | [`codex-write`](skills/codex-write/SKILL.md) | Delegate heavy code generation (50+ lines, tests, refactors) to Codex CLI. |
-| [`council`](skills/council/SKILL.md) | 5-model strategic advisory with role-locked seats and a synthesis pass. |
+| [`council`](skills/council/SKILL.md) | Up to 5 models from different companies answer the same question in fixed roles, then one synthesis. Works with fewer models too. |
 | [`fusion`](skills/fusion/SKILL.md) | Consolidate two model outputs into Consensus / Divergence / Discarded (no winner). |
 | [`k3`](skills/k3/SKILL.md) | Fast second opinion from Kimi K3 via Kimi CLI or Moonshot API. |
 | [`mode`](skills/mode/SKILL.md) | Toggle single-LLM vs multi-LLM routing and inspect delegation usage stats. |
@@ -191,7 +191,7 @@ Most skills ship a lightweight sidecar feedback loop that works across harnesses
 
 1. **`learnings.md` sidecar** — append-only dated observations whenever an agent hits an edge case or correction.
 2. **Consolidation pass (`/learn`)** — promote durable lessons into `SKILL.md` or `references/` and delete noise.
-3. **`golden/` test cases** — deterministic fixtures (`battle`, `council`, `evaluate-plan`, `model-scan`, `namecheap`, `salesforce-reports`) catching regressions.
+3. **`golden/` test cases** — deterministic fixtures (`battle`, `evaluate-plan`, `model-scan`, `namecheap`, `salesforce-reports`) catching regressions.
 
 ## Related
 

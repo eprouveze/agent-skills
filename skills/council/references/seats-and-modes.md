@@ -2,43 +2,22 @@
 
 Detailed reference split out from `SKILL.md` for progressive disclosure.
 
-## Configuration & Seat Invocation
+## Configuration
 
-Environment variables (all optional):
+All optional. Defaults checked on 2026-12-25.
 
-| Variable | Default | Notes |
+| Variable | Default | Used by |
 |---|---|---|
-| `COUNCIL_THEORIST_MODEL` | `gemini-3-pro` (or latest `agy models`) | Antigravity CLI (`agy`) via Google auth |
-| `COUNCIL_VALIDATOR_MODEL` | `gpt-5.5` (or `gpt-6.3-astra`) | Codex CLI via ChatGPT auth |
-| `COUNCIL_VALIDATOR_EFFORT` | `xhigh` | `low` / `medium` / `high` / `xhigh` |
-| `COUNCIL_PROVOCATEUR_MODEL` | `kimi-k2.6` (or `kimi-k3.1-pro`) | Moonshot OpenAI-compatible API (`KIMI_API_KEY`) |
-| `COUNCIL_DIAGNOSTICIAN_MODEL` | `gpt-5.5` (or `gpt-6.3-astra`) | Codex CLI via ChatGPT auth |
-| `COUNCIL_DIAGNOSTICIAN_EFFORT` | `xhigh` | `low` / `medium` / `high` / `xhigh` |
-| `COUNCIL_ENGINEER_MODEL` | `deepseek-v4` (or `deepseek-flash`) | DeepSeek API (`DEEPSEEK_API_KEY`) |
-| `COUNCIL_ENGINEER_THINKING` | `1` | Thinking / R1 reasoning toggle |
+| `COUNCIL_THEORIST_MODEL` | the Antigravity CLI's own default | theorist |
+| `COUNCIL_VALIDATOR_MODEL` | `gpt-6.2-sol` | validator |
+| `COUNCIL_DIAGNOSTICIAN_MODEL` | `gpt-6.2-sol` | diagnostician |
+| `COUNCIL_PROVOCATEUR_MODEL` | `kimi-k3.1-pro`, reasoning effort `low` | provocateur |
+| `COUNCIL_ENGINEER_MODEL` | `deepseek-flash` | engineer |
+| `COUNCIL_CLAUDE_MODEL` | the Claude Code default | audience, sceptic, builder (used only when no other company can answer) |
 
-Optional extra seats if you want broader provider diversity (`XAI_API_KEY` for Grok, `MINIMAX_API_KEY` for MiniMax, `ZAI_API_KEY` for GLM) follow the same OpenAI-compatible curl pattern; fail gracefully and note `Unavailable` when a key is unset.
+`council.py run` options: `--seats a,b` (only these), `--timeout 600` (seconds per seat), `--max-tokens 6000` (limit for the API seats), `--synthesiser` (which family writes the synthesis, so that it is not counted as an outside opinion).
 
-### CLI & API Invocation Patterns
-
-- **Antigravity (`agy`):** Always redirect stdin to avoid TTY deadlock and capture stderr cleanly:
-  ```bash
-  agy -p "$(cat /tmp/council-question.txt)" --model "${COUNCIL_THEORIST_MODEL:-gemini-3-pro}" </dev/null > "$D/theorist.md"
-  ```
-- **Codex (`codex exec`):** Read-only sandbox, JSONL output parsed for `agent_message`:
-  ```bash
-  codex exec "$(cat /tmp/council-question.txt)" -s read-only -c "model_reasoning_effort=\"${COUNCIL_VALIDATOR_EFFORT:-xhigh}\"" --json 2>"$D/validator.err" > "$D/validator.jsonl"
-  ```
-- **OpenAI-compatible curl (Moonshot / DeepSeek):** Write JSON payload to disk first with `jq -n --rawfile` or Python `json.dump`, verify file exists, then curl:
-  ```bash
-  jq -n --rawfile q /tmp/council-question.txt \
-    '{model: env.MODEL, messages: [{role: "user", content: $q}], temperature: 1}' > "$D/provocateur.payload.json"
-  curl -sS https://api.moonshot.ai/v1/chat/completions \
-    -H "Content-Type: application/json" \
-    -H "Authorization: Bearer $KIMI_API_KEY" \
-    -d @"$D/provocateur.payload.json" \
-    | jq -r '.choices[0].message.content // empty' > "$D/provocateur.md"
-  ```
+To add another OpenAI-compatible provider, add a row to `SEATS` and a role to `ROLES` in `scripts/council.py`.
 
 ## Synthesis Template
 
@@ -54,13 +33,13 @@ Optional extra seats if you want broader provider diversity (`XAI_API_KEY` for G
 - Validator: <one verifiable line>
 - Provocateur: <one verifiable line>
 - Diagnostician: <one verifiable line>
-- Field Engineer: <one verifiable line>
+- Engineer: <one verifiable line>
 
 ## Consensus (agreed by majority)
 - <point agreed by majority> (<k> of <N>: <seat names>)
 
 ## Disagreements
-| Topic | Theorist | Validator | Provocateur | Diagnostician | Field Engineer |
+| Topic | Theorist | Validator | Provocateur | Diagnostician | Engineer |
 |---|---|---|---|---|---|
 | ... | ... | ... | ... | ... | ... |
 
@@ -76,13 +55,13 @@ Optional extra seats if you want broader provider diversity (`XAI_API_KEY` for G
 ## `--collab` Mode (`/council --collab <question>`)
 
 Two-round adversarial debate.
-1. **Round 1:** Run standard 5 seats blind in parallel; save into `$D/r1/<seat>.md` (or `$D/<seat>.md`).
+1. **Round 1:** `council.py run $D/question.md --out $D/r1`.
 2. **Round 2:** Build `$D/r2-prompt.md` containing `question.md` + every Round 1 answer under `### <Seat> (Round 1)` headers, asking each seat:
    - Do you stand by your Round 1 position?
    - What did another seat see that you missed? (Name the seat.)
    - What do you disagree with, and why? (Name the seat.)
    - What is your revised recommendation?
-   Launch all seats in parallel into `$D/r2/<seat>.md`.
+   Then `council.py run $D/r2-prompt.md --out $D/r2`.
 3. **Synthesis:** Weight R2 more heavily than R1 and include:
    - `## What shifted between rounds` table (`Seat | R1 position | R2 revision | Shifted? | Moved toward`)
    - `## Consensus after debate (R2)` and `## Surviving disagreements`
@@ -94,19 +73,19 @@ Two-round adversarial debate.
 
 Replay shared context into the target seat using the most recent `docs/council-sessions/YYYY-MM-DD-<slug>/`:
 1. Assemble `## Original question`, `## Your answer`, `## What the other seats said` (1–2 line summary per peer), and `## Follow-up question`.
-2. Re-invoke that seat (or resume its CLI session if captured) and save as `$D/followup-<seat>-<N>.md`.
+2. Write it to `$D/followup-<seat>-<N>.md` and run `council.py run $D/followup-<seat>-<N>.md --out $D/followup-<N> --seats <seat>`.
 
 ---
 
 ## `--hats` Mode (`/council --hats <question>`)
 
-Single-round Six Thinking Hats lens lock (Edward de Bono framework). Prepend the matching hat prompt above `question.md`, run all five seats in parallel into `docs/council-sessions/YYYY-MM-DD-<slug>-hats/{white,red,black,yellow,green}.md`, and synthesize as **Blue Hat** (`synthesis.md`).
+Single-round Six Thinking Hats lens lock (Edward de Bono framework). Prepend the matching hat prompt above `question.md`, run each hat with `council.py run <hat>-prompt.md --out … --seats <seat>` and collect the answers in `docs/council-sessions/YYYY-MM-DD-<slug>-hats/{white,red,black,yellow,green}.md`, and synthesize as **Blue Hat** (`synthesis.md`).
 
 Default seat-to-hat mapping:
-- **White Hat** (facts, gaps, assumptions): Field Engineer (`DeepSeek` thinking ON — evidence & citations)
+- **White Hat** (facts, gaps, assumptions): Field Engineer (`DeepSeek`: evidence & citations)
 - **Red Hat** (gut intuition, stakeholder impact): Validator (`OpenAI` — strong constraint adherence: name feelings without justifying them)
-- **Black Hat** (mechanisms of failure, risks): Provocateur (`Kimi` thinking OFF — steel-manned failure modes)
-- **Yellow Hat** (strongest quantified upside case): Diagnostician (`OpenAI` or optional `Grok`)
+- **Black Hat** (mechanisms of failure, risks): Provocateur (`Kimi`: steel-manned failure modes)
+- **Yellow Hat** (strongest quantified upside case): Diagnostician (`OpenAI`)
 - **Green Hat** (5+ lateral alternatives & re-frame): Theorist (`Gemini`)
 - **Blue Hat** (facilitation & final synthesis): Orchestrator
 
