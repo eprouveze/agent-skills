@@ -1,34 +1,46 @@
 ---
 name: council
-description: "5-model strategic advisory with role-locked seats (Theorist, Validator, Provocateur, Diagnostician, Field Engineer) and synthesis. Use on 'council', 'ask the council', 'multi-model opinion', or '--collab'/'--hats'."
+description: "Ask up to 5 AI models from different companies the same question, each in a fixed role, and write one synthesis. Works with fewer models too. Use on 'council', 'ask the council', 'multi-model opinion', or '--collab'/'--hats'."
 allowed-tools: Bash, Read, Write, Agent, Glob
 user-invocable: true
 effort: high
 metadata:
   author: Emmanuel Prouveze
-  version: "0.2.0"
-  last-updated: "2026-12-17"
+  version: "0.3.0"
+  last-updated: "2026-12-26"
   last-consolidated: "2026-06-04"
   filePattern: "docs/council-sessions/**"
 ---
 
 # Council — Multi-Model Strategic Advisory
 
-Ask five role-locked LLM seats the same question in parallel, save raw seat outputs (`theorist.md` .. `field-engineer.md`), and synthesize consensus, disagreements, and a recommendation. The orchestrator performs the synthesis pass (never self-querying as a seat).
+Ask several AI models from different companies the same question at once, each in its own role, save every raw answer, then write one synthesis. The agent that runs the council writes the synthesis and is never a seat. The person decides.
 
-Full env overrides, CLI/API dispatch details, `--collab`, `follow-up`, and `--hats` specs live in [references/seats-and-modes.md](references/seats-and-modes.md).
+`scripts/council.py` does the asking (Python 3.9+, nothing to install). Modes and variables: [references/seats-and-modes.md](references/seats-and-modes.md).
 
-## The Five Seats
+## What you need, and with fewer models
 
-| Seat | Default Model / Env | Role |
-|---|---|---|
-| **Theorist** | Gemini (`COUNCIL_THEORIST_MODEL`, via `agy`) | Research-grounded, framework-driven, lateral alternatives |
-| **Validator** | OpenAI (`COUNCIL_VALIDATOR_MODEL`, `xhigh` via `codex`) | Eval methodology, defensible cases, instruction-following |
-| **Provocateur** | Moonshot Kimi (`COUNCIL_PROVOCATEUR_MODEL`, thinking OFF) | Challenges premises, surfaces uncomfortable truths |
-| **Diagnostician** | OpenAI (`COUNCIL_DIAGNOSTICIAN_MODEL`, `xhigh` via `codex`) | Names mechanism, cites stratified evidence, commits to action |
-| **Field Engineer** | DeepSeek (`COUNCIL_ENGINEER_MODEL`, thinking ON) | Ready-to-paste artifacts, tabular root-cause analysis |
+```bash
+python3 scripts/council.py check      # which seats can answer on this machine, and what is missing
+```
 
-Optional extra seats (`xAI Grok`, `MiniMax`, `z.ai GLM`) and model overrides are documented in [references/seats-and-modes.md](references/seats-and-modes.md).
+| Seat | Runs through | You need | Role |
+|---|---|---|---|
+| **Theorist** | `agy` | Antigravity CLI, signed in | Frameworks, evidence, lateral alternatives |
+| **Validator** | `codex` | Codex CLI, signed in | Can the claim be tested? What would prove it wrong? |
+| **Diagnostician** | `codex` | same | Names the mechanism, commits to an action |
+| **Provocateur** | Kimi API | `KIMI_API_KEY`, paid per use | Challenges the premise |
+| **Engineer** | DeepSeek API | `DEEPSEEK_API_KEY`, paid per use | Concrete steps, what breaks first |
+
+You do not need all of them. The script uses what it finds and names the result honestly:
+
+| Other companies that answered | The script calls it |
+|---|---|
+| 2 or more | council |
+| 1 | second opinion |
+| 0 (three fresh Claude sessions: audience, sceptic, builder) | same-model review: it shares the same blind spots |
+
+Never present the last two as a council.
 
 ## 1. Preparation Protocol (Mandatory Before Launching)
 
@@ -40,14 +52,20 @@ The brief IS the work. Assemble it before dispatching any seat:
 
 ## 2. Execution
 
-1. Check available CLIs/keys (`codex`, `agy`, `$KIMI_API_KEY`, `$DEEPSEEK_API_KEY`) and **scrub secrets/PII** before sending context to external APIs.
-2. Copy `question.md` to a temp payload file (or use `jq --rawfile` / Python `json.dump` — never interpolate multi-line briefs in shell strings) so payloads exist on disk before launching background jobs.
-3. Launch all available seats in parallel (subagents in Claude Code, or backgrounded CLI/curl jobs in Codex/Antigravity). When calling `agy`, always redirect stdin (`agy -p "<prompt>" </dev/null`) so it never hangs on TTY input, and ensure standalone `~/.local/bin/agy` wins over desktop app casks on PATH.
-4. Verify every output file (`theorist.md`, `validator.md`, `provocateur.md`, `diagnostician.md`, `field-engineer.md`) exists and has real content (`>200` chars). Retry any failed/empty seat once; never count skipped or empty seats toward consensus.
+1. **The whole of `question.md` is sent to every company that `check` lists.** Remove secrets, names and private data first; if that is not possible, ask the person before sending.
+2. Run it from this skill's folder:
+   ```bash
+   python3 scripts/council.py run <session-dir>/question.md --out <session-dir>
+   ```
+   Seats run in parallel. One that fails, times out or answers with fewer than 200 characters is reported as no answer.
+3. Read `<session-dir>/seat-status.json`: which seats answered, the model (for command-line seats, the one requested), the tokens of the API seats, and the label to use (council, second opinion or same-model review).
+4. Retry a failed seat once: same command, same folder, plus `--seats <name>`. The status file is updated. Never count a missing seat towards consensus.
+
+Cost: seats on a CLI use that plan's allowance; the two API seats are paid per token. Their tokens are in `seat-status.json`. If the agent writing the synthesis is not Claude, add `--synthesiser openai` (or google, moonshot, deepseek): its own seats are then not asked, and Claude can answer when no other family can.
 
 ## 3. Synthesis & Output
 
-Write `docs/council-sessions/YYYY-MM-DD-<slug>/synthesis.md` in this exact order before presenting in chat, then delete temp files:
+Write `docs/council-sessions/YYYY-MM-DD-<slug>/synthesis.md` in this exact order before presenting in chat:
 1. `# Council Synthesis — <date>` + `## Question`
 2. `## Seats: <N> of <M> answered` + `## Seat positions` (one verifiable line per answering seat — required before claiming unanimity)
 3. `## Consensus (agreed by majority)` with exact seat counts (`(<k> of <N>: ...)`)
@@ -67,7 +85,8 @@ Write `docs/council-sessions/YYYY-MM-DD-<slug>/synthesis.md` in this exact order
 
 ## Gotchas
 
-- **Kimi thinking ON hurts Provocateur quality:** keep reasoning trace OFF by default for Provocateur.
+- **Model names go stale.** The defaults were checked on 2026-12-25. If a seat fails with "model not found", set its variable (see the reference) and tell the person.
+- **A seat that writes about something it did not see is guessing.** Seats read text only, never pictures or links. Check a claim before you act on it.
 - **Never claim "Unanimous"** unless every answering seat in `## Seat positions` agrees on every sub-question.
 - **Empty or `<200`-char responses:** treat as non-answers and retry before synthesizing; note missing seats explicitly.
-- **API rate limits:** Moonshot and DeepSeek can throttle parallel bursts from one IP; retry failed calls sequentially.
+- **`Prompt is too long` from a `claude -p` seat:** the machine's own plugins and servers filled the context. The script starts that seat with `--safe-mode` for this reason.
