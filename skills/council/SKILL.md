@@ -58,10 +58,10 @@ The brief IS the work. Assemble it before dispatching any seat:
    python3 scripts/council.py run <session-dir>/question.md --out <session-dir>
    ```
    Seats run in parallel. One that fails, times out or answers with fewer than 200 characters is reported as no answer.
-3. Read `<session-dir>/seat-status.json`: which seats answered, the model that served each one, its tokens, and the label to use (council, second opinion or same-model review).
-4. Retry a failed seat once with `--seats <name>`. Never count a missing seat towards consensus.
+3. Read `<session-dir>/seat-status.json`: which seats answered, the model (for command-line seats, the one requested), the tokens of the API seats, and the label to use (council, second opinion or same-model review).
+4. Retry a failed seat once: same command, same folder, plus `--seats <name>`. The status file is updated. Never count a missing seat towards consensus.
 
-Cost: seats on a CLI use that plan's allowance; the two API seats are paid per token. The tokens used are in `seat-status.json`.
+Cost: seats on a CLI use that plan's allowance; the two API seats are paid per token. Their tokens are in `seat-status.json`. If the agent writing the synthesis is not Claude, add `--synthesiser openai` (or google, moonshot, deepseek): its own seats are then not asked, and Claude can answer when no other family can.
 
 ## 3. Synthesis & Output
 

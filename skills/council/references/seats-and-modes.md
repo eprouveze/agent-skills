@@ -15,7 +15,7 @@ All optional. Defaults checked on 2026-12-25.
 | `COUNCIL_ENGINEER_MODEL` | `deepseek-flash` | engineer |
 | `COUNCIL_CLAUDE_MODEL` | the Claude Code default | audience, sceptic, builder (used only when no other company can answer) |
 
-`council.py run` options: `--seats a,b` (only these), `--timeout 600` (seconds per seat), `--max-tokens 6000` (limit for the API seats), `--synthesiser` (which family writes the synthesis, so that it is not counted as an outside opinion).
+`council.py run` options: `--seats a,b` (only these), `--timeout 600` (seconds per seat), `--max-tokens 6000` (limit for the API seats), `--synthesiser` (which family writes the synthesis: its seats are not asked), `--raw` (send the file as it is, for the modes below that bring their own role).
 
 To add another OpenAI-compatible provider, add a row to `SEATS` and a role to `ROLES` in `scripts/council.py`.
 
@@ -61,7 +61,7 @@ Two-round adversarial debate.
    - What did another seat see that you missed? (Name the seat.)
    - What do you disagree with, and why? (Name the seat.)
    - What is your revised recommendation?
-   Then `council.py run $D/r2-prompt.md --out $D/r2`.
+   Then `council.py run $D/r2-prompt.md --out $D/r2 --raw`. A very long prompt (over about 120 KB) does not fit the theorist's command line on Linux: shorten the Round 1 answers.
 3. **Synthesis:** Weight R2 more heavily than R1 and include:
    - `## What shifted between rounds` table (`Seat | R1 position | R2 revision | Shifted? | Moved toward`)
    - `## Consensus after debate (R2)` and `## Surviving disagreements`
@@ -73,16 +73,16 @@ Two-round adversarial debate.
 
 Replay shared context into the target seat using the most recent `docs/council-sessions/YYYY-MM-DD-<slug>/`:
 1. Assemble `## Original question`, `## Your answer`, `## What the other seats said` (1–2 line summary per peer), and `## Follow-up question`.
-2. Write it to `$D/followup-<seat>-<N>.md` and run `council.py run $D/followup-<seat>-<N>.md --out $D/followup-<N> --seats <seat>`.
+2. Write it to `$D/followup-<seat>-<N>.md` and run `council.py run $D/followup-<seat>-<N>.md --out $D/followup-<seat>-<N> --seats <seat> --raw`.
 
 ---
 
 ## `--hats` Mode (`/council --hats <question>`)
 
-Single-round Six Thinking Hats lens lock (Edward de Bono framework). Prepend the matching hat prompt above `question.md`, run each hat with `council.py run <hat>-prompt.md --out … --seats <seat>` and collect the answers in `docs/council-sessions/YYYY-MM-DD-<slug>-hats/{white,red,black,yellow,green}.md`, and synthesize as **Blue Hat** (`synthesis.md`).
+Single-round Six Thinking Hats lens lock (Edward de Bono framework). Prepend the matching hat prompt above `question.md`, run each hat with `council.py run <hat>-prompt.md --out <session-dir>/<hat> --seats <seat> --raw` and collect the answers in `docs/council-sessions/YYYY-MM-DD-<slug>-hats/{white,red,black,yellow,green}.md`, and synthesize as **Blue Hat** (`synthesis.md`).
 
 Default seat-to-hat mapping:
-- **White Hat** (facts, gaps, assumptions): Field Engineer (`DeepSeek`: evidence & citations)
+- **White Hat** (facts, gaps, assumptions): Engineer (`DeepSeek`: evidence & citations)
 - **Red Hat** (gut intuition, stakeholder impact): Validator (`OpenAI` — strong constraint adherence: name feelings without justifying them)
 - **Black Hat** (mechanisms of failure, risks): Provocateur (`Kimi`: steel-manned failure modes)
 - **Yellow Hat** (strongest quantified upside case): Diagnostician (`OpenAI`)

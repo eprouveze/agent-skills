@@ -7,6 +7,7 @@
       [--seats theorist,validator]          only these seats
       [--timeout 600]                       seconds per seat
       [--max-tokens 6000]                   answer limit for the seats paid per token
+      [--raw]                               send the file as it is, without the seat's role
 
 Writes DIR/<seat>.md for each answer and DIR/seat-status.json. It never writes the synthesis: the
 agent that called it does, and the person decides.
@@ -82,8 +83,8 @@ def run_cli(cmd, timeout, cwd, stdin=None):
     return r.stdout
 
 
-def ask(name, seat, question, timeout, max_tokens):
-    prompt = ROLES[name] + RULES + question
+def ask(name, seat, question, timeout, max_tokens, raw=False):
+    prompt = question if raw else ROLES[name] + RULES + question
     model = model_of(seat)
     # An empty folder: no project instructions or files leak into the answer.
     with tempfile.TemporaryDirectory(prefix="council-") as cwd:
@@ -107,12 +108,12 @@ def ask(name, seat, question, timeout, max_tokens):
     return j["choices"][0]["message"].get("content") or "", {"model": j.get("model"), "usage": j.get("usage")}
 
 
-def seat_job(name, seat, question, out, timeout, max_tokens):
+def seat_job(name, seat, question, out, timeout, max_tokens, raw=False):
     t = time.monotonic()
     row = {"seat": name, "family": seat["family"], "model": model_of(seat) or f"{seat['how']} default", "ok": False}
     try:
-        text, meta = ask(name, seat, question, timeout, max_tokens)
-        row.update(meta or {})
+        text, meta = ask(name, seat, question, timeout, max_tokens, raw)
+        row.update({k: v for k, v in (meta or {}).items() if v})
         row["chars"] = len(text.strip())
         (out / f"{name}.md").write_text(text, encoding="utf-8")
         row["ok"] = row["chars"] >= MIN_CHARS
@@ -126,6 +127,12 @@ def seat_job(name, seat, question, out, timeout, max_tokens):
     return row
 
 
+def seats_for(own_family):
+    """The seats to ask: other families than the one writing the synthesis, else fresh Claude sessions."""
+    outside = {n: s for n, s in SEATS.items() if s["family"] != own_family}
+    return outside if any(not missing(s) for s in outside.values()) else dict(FALLBACK)
+
+
 def verdict(rows, own_family="anthropic"):
     fams = {r["family"] for r in rows if r["ok"]}
     outside = fams - {own_family}
@@ -137,6 +144,7 @@ def verdict(rows, own_family="anthropic"):
 
 
 def main(argv=None):
+    every = {**SEATS, **FALLBACK}
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("command", choices=["check", "run"])
     ap.add_argument("question", nargs="?")
@@ -144,17 +152,19 @@ def main(argv=None):
     ap.add_argument("--seats")
     ap.add_argument("--timeout", type=int, default=600)
     ap.add_argument("--max-tokens", type=int, default=6000)
-    ap.add_argument("--synthesiser", default="anthropic", help="family of the model that will write the synthesis")
+    ap.add_argument("--synthesiser", default="anthropic", choices=sorted({s["family"] for s in every.values()}),
+                    help="family of the model that will write the synthesis: its own seats are not asked")
+    ap.add_argument("--raw", action="store_true", help="send the file as it is, without the seat's role")
     a = ap.parse_args(argv)
-    every = {**SEATS, **FALLBACK}
     if a.command == "check":
         for n, s in every.items():
             m = missing(s)
             print(f"{'ready  ' if not m else 'missing'}  {n:<14} {s['family']:<10} {model_of(s) or 'the CLI default':<16} {m or ''}")
-        fams = {s["family"] for s in SEATS.values() if not missing(s)} - {a.synthesiser}
+        fams = {s["family"] for s in seats_for(a.synthesiser).values() if not missing(s)} - {a.synthesiser}
         print(f"\n{len(fams)} outside famil{'y' if len(fams) == 1 else 'ies'} ready: " +
               ("a real council." if len(fams) >= 2 else "a second opinion, not a council." if fams
-               else "three fresh Claude sessions can review it, but that is not an independent view."))
+               else "three fresh Claude sessions can review it, but that is not an independent view."
+               if not missing(FALLBACK["sceptic"]) else "no model can answer here yet."))
         return 0
     if not a.question or not a.out:
         ap.error("run needs QUESTION.md and --out DIR")
@@ -166,23 +176,32 @@ def main(argv=None):
             ap.error(f"unknown seat: {', '.join(bad)} (known: {', '.join(every)})")
         chosen = {n: every[n] for n in names}
     else:
-        chosen = dict(SEATS) if any(not missing(s) for s in SEATS.values()) else dict(FALLBACK)
+        chosen = seats_for(a.synthesiser)
     ready = {n: s for n, s in chosen.items() if not missing(s)}
     out = Path(a.out)
+    kept = []
     if (out / "seat-status.json").exists():
-        ap.error(f"{out} already holds a session: use a new folder")
+        if not a.seats:
+            ap.error(f"{out} already holds a session: use a new folder, or --seats NAME to retry a seat")
+        kept = [r for r in json.loads((out / "seat-status.json").read_text(encoding="utf-8"))["seats"] if r["seat"] not in chosen]
+        again = [n for n in chosen if (out / f"{n}.md").exists()]
+        for n in again:  # keep the earlier answer
+            k = 1
+            while (out / f"{n}.earlier-{k}.md").exists():
+                k += 1
+            (out / f"{n}.md").rename(out / f"{n}.earlier-{k}.md")
     out.mkdir(parents=True, exist_ok=True)
-    rows = [{"seat": n, "family": s["family"], "ok": False, "error": f"not asked: {missing(s)}"}
+    rows = kept + [{"seat": n, "family": s["family"], "ok": False, "error": f"not asked: {missing(s)}"}
             for n, s in chosen.items() if n not in ready]
     with cf.ThreadPoolExecutor(max_workers=max(1, len(ready))) as ex:
-        jobs = [ex.submit(seat_job, n, s, question, out, a.timeout, a.max_tokens) for n, s in ready.items()]
+        jobs = [ex.submit(seat_job, n, s, question, out, a.timeout, a.max_tokens, a.raw) for n, s in ready.items()]
         for j in cf.as_completed(jobs):
             r = j.result()
             rows.append(r)
             print(f"{'answered' if r['ok'] else 'FAILED  '} {r['seat']} {r['seconds']} s {r.get('error', '')}", file=sys.stderr, flush=True)
     kind = verdict(rows, a.synthesiser)
     ok = [r for r in rows if r["ok"]]
-    status = {"kind": kind, "answered": len(ok), "asked": len(chosen), "families": sorted({r["family"] for r in ok}), "seats": rows}
+    status = {"kind": kind, "answered": len(ok), "asked": len(rows), "families": sorted({r["family"] for r in ok}), "seats": rows}
     (out / "seat-status.json").write_text(json.dumps(status, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(json.dumps({k: status[k] for k in ("kind", "answered", "asked", "families")}))
     return 0 if ok else 1

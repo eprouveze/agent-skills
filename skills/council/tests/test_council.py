@@ -81,7 +81,33 @@ class Council(unittest.TestCase):
     def test_check_names_what_is_missing(self):
         out = self.run_it("check").stdout
         self.assertIn("install the Codex CLI", out)
-        self.assertIn("not an independent view", out)
+        self.assertIn("no model can answer here", out)
+        self.fake("claude", "")
+        self.assertIn("not an independent view", self.run_it("check").stdout)
+
+    def test_the_family_writing_the_synthesis_is_never_a_seat(self):
+        self.fake("codex", self.codex)
+        self.fake("claude", f"print(sys.stdin.read()+{LONG!r})")
+        self.run_it("run", str(self.d / "q.md"), "--out", str(self.d / "out"), "--synthesiser", "openai")
+        s = self.status()
+        self.assertEqual((s["kind"], s["families"]), ("second opinion", ["anthropic"]))
+
+    def test_a_failed_seat_can_be_retried_in_the_same_session(self):
+        self.fake("codex", self.codex)
+        self.fake("agy", "print('ok')")
+        args = ("run", str(self.d / "q.md"), "--out", str(self.d / "out"))
+        self.run_it(*args)
+        self.assertEqual(self.status()["kind"], "second opinion")
+        self.fake("agy", self.agy)
+        self.run_it(*args, "--seats", "theorist")
+        s = self.status()
+        self.assertEqual((s["kind"], s["answered"], s["asked"]), ("council", 3, 5))
+        self.assertTrue((self.d / "out" / "theorist.earlier-1.md").exists())
+
+    def test_raw_sends_only_the_file(self):
+        self.fake("agy", self.agy)
+        self.run_it("run", str(self.d / "q.md"), "--out", str(self.d / "out"), "--seats", "theorist", "--raw")
+        self.assertTrue((self.d / "out" / "theorist.md").read_text().startswith('Should we "ship"'))
 
 
 if __name__ == "__main__":
