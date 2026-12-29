@@ -125,6 +125,128 @@ class Council(unittest.TestCase):
         self.run_it("run", str(self.d / "q.md"), "--out", str(self.d / "out"), "--seats", "theorist", "--raw")
         self.assertTrue((self.d / "out" / "theorist.md").read_text().startswith('Should we "ship"'))
 
+    def test_codex_alone_runs_single_subscription_fallback(self):
+        self.fake(
+            "codex",
+            f"assert '-m' not in sys.argv, f'unexpected -m in {{sys.argv}}'\n"
+            f"open(sys.argv[sys.argv.index('-o')+1],'w').write(sys.stdin.read()+{LONG!r})",
+        )
+        r = self.run_it("run", str(self.d / "q.md"), "--out", str(self.d / "out"), "--synthesiser", "openai")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        s = self.status()
+        self.assertEqual((s["kind"], s["answered"], s["asked"], s["families"]), ("same-model review", 3, 3, ["openai"]))
+        self.assertEqual({x["seat"] for x in s["seats"]}, {"audience", "sceptic", "builder"})
+        for seat in ("audience", "sceptic", "builder"):
+            self.assertIn('Should we "ship" $HOME `now`?', (self.d / "out" / f"{seat}.md").read_text())
+
+    def test_agy_alone_runs_single_subscription_fallback(self):
+        self.fake("agy", self.agy)
+        r = self.run_it("run", str(self.d / "q.md"), "--out", str(self.d / "out"), "--synthesiser", "google")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        s = self.status()
+        self.assertEqual((s["kind"], s["answered"], s["asked"], s["families"]), ("same-model review", 3, 3, ["google"]))
+        self.assertEqual({x["seat"] for x in s["seats"]}, {"audience", "sceptic", "builder"})
+
+    def test_single_subscription_hats_runs_all_five_isolated_hats(self):
+        self.fake("claude", f"import os; print('CWD:' + os.getcwd() + '\\n' + sys.stdin.read() + {LONG!r})")
+        r = self.run_it("run", str(self.d / "q.md"), "--out", str(self.d / "out"), "--hats")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        s = self.status()
+        self.assertEqual((s["kind"], s["answered"], s["asked"], s["families"]), ("same-model review", 5, 5, ["anthropic"]))
+        hats = ("white", "red", "black", "yellow", "green")
+        self.assertEqual({x["seat"] for x in s["seats"]}, set(hats))
+        cwds = set()
+        for hat in hats:
+            text = (self.d / "out" / f"{hat}.md").read_text()
+            self.assertIn(f"{hat.upper()} HAT", text)
+            cwds.add(text.splitlines()[0])
+        self.assertEqual(len(cwds), 5)
+
+    def test_check_single_subscription_openai_and_google(self):
+        r_none = self.run_it("check", "--synthesiser", "anthropic")
+        self.assertEqual(r_none.returncode, 0)
+        self.assertIn("subagent", r_none.stdout)
+
+        self.fake("codex", self.codex)
+        r_openai = self.run_it("check", "--synthesiser", "openai")
+        self.assertEqual(r_openai.returncode, 0)
+        self.assertIn("not an independent view", r_openai.stdout)
+        self.assertIn("Codex", r_openai.stdout)
+        self.assertNotIn("no model can answer here", r_openai.stdout)
+
+        (self.d / "bin" / "codex").unlink()
+        self.fake("agy", self.agy)
+        r_google = self.run_it("check", "--synthesiser", "google")
+        self.assertEqual(r_google.returncode, 0)
+        self.assertIn("not an independent view", r_google.stdout)
+        self.assertIn("Antigravity", r_google.stdout)
+        self.assertNotIn("no model can answer here", r_google.stdout)
+
+    def test_fallback_seat_failure_excluded_and_preserves_outside_files(self):
+        sentinel = self.d / "keep-me.txt"
+        sentinel.write_text("original user data", encoding="utf-8")
+        before_entries = set(os.listdir(self.d))
+        self.fake(
+            "claude",
+            "text = sys.stdin.read()\n"
+            "if 'sceptical editor' in text:\n"
+            "    sys.stderr.write('simulated crash'); sys.exit(1)\n"
+            "if 'person who has to make it' in text:\n"
+            "    print('')\n"
+            "else:\n"
+            f"    print(text + {LONG!r})\n",
+        )
+        r = self.run_it("run", str(self.d / "q.md"), "--out", str(self.d / "out"))
+        self.assertEqual(r.returncode, 0, r.stderr)
+        s = self.status()
+        self.assertEqual((s["kind"], s["answered"], s["asked"]), ("same-model review", 1, 3))
+        by_seat = {x["seat"]: x for x in s["seats"]}
+        self.assertTrue(by_seat["audience"]["ok"])
+        self.assertFalse(by_seat["sceptic"]["ok"])
+        self.assertIn("simulated crash", by_seat["sceptic"]["error"])
+        self.assertFalse(by_seat["builder"]["ok"])
+        self.assertIn("under 200 characters", by_seat["builder"]["error"])
+        self.assertEqual(sentinel.read_text(encoding="utf-8"), "original user data")
+        self.assertEqual(set(os.listdir(self.d)) - before_entries, {"out"})
+
+    def test_hats_multi_model_raw_retry_and_api_only_fallback(self):
+        self.fake("codex", self.codex)
+        self.fake("agy", "print('too short')")
+        r = self.run_it("run", str(self.d / "q.md"), "--out", str(self.d / "hats-out"), "--hats")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        s = self.status("hats-out")
+        self.assertEqual((s["kind"], s["answered"], s["asked"], s["families"]), ("second opinion", 2, 3, ["openai"]))
+        by_seat = {x["seat"]: x for x in s["seats"]}
+        self.assertIn("DEEPSEEK_API_KEY", by_seat["white"]["error"])
+        self.assertIn("KIMI_API_KEY", by_seat["black"]["error"])
+        self.assertFalse(by_seat["green"]["ok"])
+
+        self.fake("agy", self.agy)
+        r_retry = self.run_it("run", str(self.d / "q.md"), "--out", str(self.d / "hats-out"), "--hats", "--seats", "green")
+        self.assertEqual(r_retry.returncode, 0, r_retry.stderr)
+        s2 = self.status("hats-out")
+        self.assertEqual((s2["kind"], s2["answered"], s2["asked"], s2["families"]), ("council", 3, 3, ["google", "openai"]))
+        self.assertTrue((self.d / "hats-out" / "green.earlier-1.md").exists())
+
+        r_raw = self.run_it("run", str(self.d / "q.md"), "--out", str(self.d / "hats-raw"), "--hats", "--seats", "green", "--raw")
+        self.assertEqual(r_raw.returncode, 0, r_raw.stderr)
+        self.assertTrue((self.d / "hats-raw" / "green.md").read_text().startswith('Should we "ship"'))
+
+        r_guard = self.run_it("run", str(self.d / "q.md"), "--out", str(self.d / "hats-guard"), "--hats", "--seats", "validator", "--synthesiser", "openai")
+        self.assertNotEqual(r_guard.returncode, 0)
+        self.assertIn("same family", r_guard.stderr)
+
+        (self.d / "bin" / "codex").unlink()
+        (self.d / "bin" / "agy").unlink()
+        r_empty = self.run_it("run", str(self.d / "q.md"), "--out", str(self.d / "moonshot-none"), "--synthesiser", "moonshot")
+        self.assertEqual(r_empty.returncode, 1)
+        self.assertEqual(self.status("moonshot-none")["kind"], "no answer")
+
+        self.fake("claude", f"print(sys.stdin.read()+{LONG!r})")
+        r_api_cli = self.run_it("run", str(self.d / "q.md"), "--out", str(self.d / "moonshot-cli"), "--synthesiser", "moonshot")
+        self.assertEqual(r_api_cli.returncode, 0, r_api_cli.stderr)
+        self.assertEqual((self.status("moonshot-cli")["kind"], self.status("moonshot-cli")["families"]), ("second opinion", ["anthropic"]))
+
 
 if __name__ == "__main__":
     unittest.main()

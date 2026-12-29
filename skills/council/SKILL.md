@@ -6,8 +6,8 @@ user-invocable: true
 effort: high
 metadata:
   author: Emmanuel Prouveze
-  version: "0.3.0"
-  last-updated: "2026-12-26"
+  version: "0.4.0"
+  last-updated: "2026-12-29"
   last-consolidated: "2026-06-04"
   filePattern: "docs/council-sessions/**"
 ---
@@ -38,9 +38,16 @@ You do not need all of them. The script uses what it finds and names the result 
 |---|---|
 | 2 or more | council |
 | 1 | second opinion |
-| 0 (three fresh Claude sessions: audience, sceptic, builder) | same-model review: it shares the same blind spots |
+| 0 (3 isolated sessions of your own provider: audience, sceptic, builder; or 5 hats with `--hats`) | same-model review: it shares the same blind spots |
 
 Never present the last two as a council.
+
+## Single-Subscription Mode
+
+Works out of the box with only Claude, only ChatGPT/Codex, or only Gemini/Antigravity, and upgrades automatically to a second opinion or full council when a second provider is added later.
+
+- **Path A (CLI installed: `claude`, `codex`, or `agy`):** `council.py run` runs 3 isolated fresh sessions (`audience`, `sceptic`, `builder`), or 5 isolated hat lenses (`white`, `red`, `black`, `yellow`, `green`) with `--hats`, each in its own empty temporary folder, and labels `seat-status.json` as `"kind": "same-model review"`. Pass `--synthesiser openai` on Codex or `--synthesiser google` on Antigravity.
+- **Path B (No CLI binary on `PATH`, e.g. Claude Desktop / Cowork):** When `council.py check` reports no CLI binary is ready, launch 3 parallel isolated subagents via `Agent` (`Audience`, `Sceptic`, `Builder`, or the 5 hats `White`, `Red`, `Black`, `Yellow`, `Green` for `--hats`). Pass ONLY the `question.md` file and that role's lens prompt from [references/seats-and-modes.md](references/seats-and-modes.md) (never another lens's output). Save each reply to `<session-dir>/<role>.md`, write `<session-dir>/seat-status.json` with `"kind": "same-model review"`, and synthesize honestly without ever claiming a multi-model council.
 
 ## 1. Preparation Protocol (Mandatory Before Launching)
 
@@ -55,28 +62,28 @@ The brief IS the work. Assemble it before dispatching any seat:
 1. **The whole of `question.md` is sent to every company that `check` lists.** Remove secrets, names and private data first; if that is not possible, ask the person before sending.
 2. Run it from this skill's folder:
    ```bash
-   python3 scripts/council.py run <session-dir>/question.md --out <session-dir>
+   python3 scripts/council.py run <session-dir>/question.md --out <session-dir> [--hats]
    ```
    Seats run in parallel. One that fails, times out or answers with fewer than 200 characters is reported as no answer.
 3. Read `<session-dir>/seat-status.json`: which seats answered, the model (for command-line seats, the one requested), the tokens of the API seats, and the label to use (council, second opinion or same-model review).
 4. Retry a failed seat once: same command, same folder, plus `--seats <name>`. The status file is updated. Never count a missing seat towards consensus.
 
-Cost: seats on a CLI use that plan's allowance; the two API seats are paid per token. Their tokens are in `seat-status.json`. If the agent writing the synthesis is not Claude, add `--synthesiser openai` (or google, moonshot, deepseek): its own seats are then not asked, and Claude can answer when no other family can.
+Cost: seats on a CLI use that plan's allowance; the two API seats are paid per token. Their tokens are in `seat-status.json`. If the agent writing the synthesis is not Claude, add `--synthesiser openai` (or `google`, `moonshot`, `deepseek`): its own seats are not asked as outside opinions, and when 0 outside families are ready it falls back cleanly to your own CLI (or Claude when available as an outside family).
 
 ## 3. Synthesis & Output
 
 Write `docs/council-sessions/YYYY-MM-DD-<slug>/synthesis.md` in this exact order before presenting in chat:
-1. `# Council Synthesis — <date>` + `## Question`
-2. `## Seats: <N> of <M> answered` + `## Seat positions` (one verifiable line per answering seat — required before claiming unanimity)
+1. `# Council Synthesis — <date>` (or `# Same-Model Review Synthesis` / `# Second Opinion Synthesis` matching `kind`) + `## Question`
+2. `## Seats: <N> of <M> answered` + `## Seat positions` (one verifiable line per answering seat: multi-model `Theorist`, `Validator`, `Diagnostician`, `Provocateur`, `Engineer`; single-subscription `Audience`, `Sceptic`, `Builder`; or `--hats` `White`, `Red`, `Black`, `Yellow`, `Green`; required before claiming unanimity)
 3. `## Consensus (agreed by majority)` with exact seat counts (`(<k> of <N>: ...)`)
-4. `## Disagreements` table across seats + `## Recommendation`
+4. `## Disagreements` table across the answering seats (multi-model, fallback, or hat columns) + `## Recommendation`
 5. `## Seats that did not answer` (with reason) + `## Seat summaries` one-liners
 
 ## Modes (see [references/seats-and-modes.md](references/seats-and-modes.md))
 
 - `--collab <question>`: Two-round adversarial debate (`r1/` and `r2/` subdirs + shift matrix + anchoring watch).
 - `follow-up <seat> <question>`: Replay shared context (`question.md` + seat answer + peer summaries) or resume a saved CLI session.
-- `--hats <question>`: Six Thinking Hats single-round mode (five distinct role prompts + Blue Hat orchestrator synthesis).
+- `--hats <question>`: Six Thinking Hats single-round mode via `council.py run --hats` (5 distinct role prompts across outside seats or 5 isolated single-provider sessions + Blue Hat orchestrator synthesis).
 
 ## When to Use / Skip
 

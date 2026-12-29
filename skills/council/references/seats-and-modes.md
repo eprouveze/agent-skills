@@ -13,37 +13,51 @@ All optional. Defaults checked on 2026-12-25.
 | `COUNCIL_DIAGNOSTICIAN_MODEL` | `gpt-6.2-sol` | diagnostician |
 | `COUNCIL_PROVOCATEUR_MODEL` | `kimi-k3.1-pro`, reasoning effort `low` | provocateur |
 | `COUNCIL_ENGINEER_MODEL` | `deepseek-flash` | engineer |
-| `COUNCIL_CLAUDE_MODEL` | the Claude Code default | audience, sceptic, builder (used only when no other company can answer) |
+| `COUNCIL_CLAUDE_MODEL` | the Claude Code default | `audience`, `sceptic`, `builder`, and single-subscription `--hats` when `--synthesiser anthropic` (or as outside fallback) |
+| `COUNCIL_CODEX_MODEL` | the Codex CLI default | `audience`, `sceptic`, `builder`, and single-subscription `--hats` when `--synthesiser openai` |
+| `COUNCIL_AGY_MODEL` | the Antigravity CLI default | `audience`, `sceptic`, `builder`, and single-subscription `--hats` when `--synthesiser google` |
 
 In this file `council.py` means `python3 scripts/council.py`, run from this skill's folder. Retry one seat at a time: two retries at once in the same folder can overwrite each other's status.
 
-`council.py run` options: `--seats a,b` (only these), `--timeout 600` (seconds per seat), `--max-tokens 6000` (limit for the API seats), `--synthesiser` (which family writes the synthesis: its seats are not asked), `--raw` (send the file as it is, for the modes below that bring their own role).
+`council.py run` options: `--seats a,b` (only these), `--hats` (Six Thinking Hats: `white`, `red`, `black`, `yellow`, `green`), `--timeout 600` (seconds per seat), `--max-tokens 6000` (limit for the API seats), `--synthesiser` (which family writes the synthesis: its seats are not asked as outside opinions), `--raw` (send the file as it is, for custom prompts that bring their own role).
 
 To add another OpenAI-compatible provider, add a row to `SEATS` and a role to `ROLES` in `scripts/council.py`.
 
+### Single-Subscription Fallback Prompts (Path A CLI & Path B Subagents)
+
+Used automatically by `council.py run` when 0 outside families are ready, or passed verbatim to parallel isolated `Agent` subagents when no CLI binary is on `PATH` (e.g., Claude Desktop / Cowork):
+- **Audience (`audience`):** "You are someone who meets this for the first time. Say where you are confused, bored or moved, and why."
+- **Sceptic (`sceptic`):** "You are a sceptical editor. Say what to cut, and the strongest argument against the whole idea."
+- **Builder (`builder`):** "You are the person who has to make it. Say what is over-stuffed, what costs most and what you would do first."
+
+For Path B, pass ONLY `question.md` plus one lens prompt above (never another lens's output), save `<session-dir>/<role>.md`, and write `<session-dir>/seat-status.json` with `"kind": "same-model review"`.
+
 ## Synthesis Template
+
+Match the heading to `seat-status.json`'s `kind` (`Council Synthesis`, `Second Opinion Synthesis`, or `Same-Model Review Synthesis`). Replace the multi-model seat names below with `Audience`, `Sceptic`, `Builder` in single-subscription mode, or `White`, `Red`, `Black`, `Yellow`, `Green` in `--hats` mode.
 
 ```markdown
 # Council Synthesis — <date>
+# (or: # Same-Model Review Synthesis (<date>) / # Second Opinion Synthesis (<date>))
 
 ## Question
 <one-sentence statement of the decision>
 
 ## Seats: <N> of <M> answered
 ## Seat positions
-- Theorist: <one verifiable line>
-- Validator: <one verifiable line>
-- Provocateur: <one verifiable line>
-- Diagnostician: <one verifiable line>
-- Engineer: <one verifiable line>
+- Theorist / Audience / White: <one verifiable line>
+- Validator / Sceptic / Red: <one verifiable line>
+- Provocateur / Builder / Black: <one verifiable line>
+- Diagnostician / Yellow: <one verifiable line>
+- Engineer / Green: <one verifiable line>
 
 ## Consensus (agreed by majority)
 - <point agreed by majority> (<k> of <N>: <seat names>)
 
 ## Disagreements
-| Topic | Theorist | Validator | Provocateur | Diagnostician | Engineer |
-|---|---|---|---|---|---|
-| ... | ... | ... | ... | ... | ... |
+| Topic | Seat 1 | Seat 2 | Seat 3 | ... |
+|---|---|---|---|---|
+| ... | ... | ... | ... | ... |
 
 ## Recommendation
 <the orchestrator's synthesis based on all answering seats + evidence>
@@ -56,15 +70,15 @@ To add another OpenAI-compatible provider, add a row to `SEATS` and a role to `R
 
 ## `--collab` Mode (`/council --collab <question>`)
 
-Two-round adversarial debate.
-1. **Round 1:** `council.py run $D/question.md --out $D/r1`.
+Two-round adversarial debate. Works identically in multi-model mode and single-subscription mode (`audience`, `sceptic`, `builder` debate across `r1/` and `r2/`).
+1. **Round 1:** `council.py run $D/question.md --out $D/r1` (or in Path B without a CLI binary, launch 3 parallel isolated `Agent` subagents for `audience`, `sceptic`, `builder` and save `$D/r1/{audience,sceptic,builder}.md` plus `seat-status.json` with `"kind": "same-model review"`).
 2. **Round 2:** Build `$D/r2-prompt.md` containing `question.md` + every Round 1 answer under `### <Seat> (Round 1)` headers, asking each seat:
    - Do you stand by your Round 1 position?
    - What did another seat see that you missed? (Name the seat.)
    - What do you disagree with, and why? (Name the seat.)
    - What is your revised recommendation?
-   Then `council.py run $D/r2-prompt.md --out $D/r2` (without `--raw`, so that each seat keeps its role). A very long prompt (over about 120 KB) does not fit the theorist's command line on Linux: shorten the Round 1 answers.
-3. **Synthesis:** Weight R2 more heavily than R1 and include:
+   Then `council.py run $D/r2-prompt.md --out $D/r2` (without `--raw`, so that each seat keeps its role; in Path B, launch 3 fresh parallel `Agent` subagents with `$D/r2-prompt.md` and each role's lens prompt). A very long prompt (over about 120 KB) does not fit the theorist's command line on Linux: shorten the Round 1 answers.
+3. **Synthesis:** Weight R2 more heavily than R1, label single-subscription runs as `same-model review` (noting higher anchoring risk when all roles share one model family), and include:
    - `## What shifted between rounds` table (`Seat | R1 position | R2 revision | Shifted? | Moved toward`)
    - `## Consensus after debate (R2)` and `## Surviving disagreements`
    - `## Anchoring watch` (flag if R2 converged passively on one seat's framing)
@@ -81,9 +95,19 @@ Replay shared context into the target seat using the most recent `docs/council-s
 
 ## `--hats` Mode (`/council --hats <question>`)
 
-Single-round Six Thinking Hats lens lock (Edward de Bono framework). Prepend the matching hat prompt above `question.md`, run each hat with `council.py run <hat>-prompt.md --out <session-dir>/<hat> --seats <seat> --raw` and collect the answers in `docs/council-sessions/YYYY-MM-DD-<slug>-hats/{white,red,black,yellow,green}.md`, and synthesize as **Blue Hat** (`synthesis.md`).
+Single-round Six Thinking Hats lens lock (Edward de Bono framework). Run directly with the built-in `--hats` flag:
 
-Default seat-to-hat mapping:
+```bash
+council.py run $D/question.md --out $D --hats [--synthesiser anthropic|openai|google]
+```
+
+This writes `$D/{white,red,black,yellow,green}.md` and `$D/seat-status.json`, and you synthesize as **Blue Hat** in `$D/synthesis.md`. Pass `--raw` if you already prepended a custom hat prompt to the input file.
+
+- **Multi-model mode:** assigns the 5 hats across available outside seats using the default mapping below, honestly skipping any seat whose CLI or API key is missing (or whose family matches `--synthesiser`).
+- **Single-subscription CLI mode (Path A):** when 0 outside families are ready, `council.py run --hats` runs 5 isolated fresh sessions (`white`, `red`, `black`, `yellow`, `green`) on your own provider's CLI (`claude`, `codex`, or `agy`), each in its own temporary folder, and records `"kind": "same-model review"` in `seat-status.json`.
+- **Subagent fallback (Path B, no CLI binary on `PATH`):** launch 5 parallel isolated `Agent` subagents using the Per-Hat Prompt Contract below, passing ONLY `question.md` and that single hat's prompt (never another hat's output). Save `$D/{white,red,black,yellow,green}.md`, write `$D/seat-status.json` with `"kind": "same-model review"`, and synthesize as Blue Hat.
+
+Default multi-model seat-to-hat mapping:
 - **White Hat** (facts, gaps, assumptions): Engineer (`DeepSeek`: evidence & citations)
 - **Red Hat** (gut intuition, stakeholder impact): Validator (`OpenAI` — strong constraint adherence: name feelings without justifying them)
 - **Black Hat** (mechanisms of failure, risks): Provocateur (`Kimi`: steel-manned failure modes)
