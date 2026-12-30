@@ -31,7 +31,7 @@ packages, or API keys.
 | --- | --- |
 | [`ai-native-check`](skills/ai-native-check/SKILL.md) | 4-stage / 12-question AI-native alignment check before starting non-trivial work. |
 | [`auto-validate`](skills/auto-validate/SKILL.md) | Gate-first build loop: write a binary proof-of-done validation gate before coding. |
-| [`brainstorm`](skills/brainstorm/SKILL.md) | Explore requirements and options (WHAT and WHY, not HOW) before planning. |
+| [`brainstorm`](skills/brainstorm/SKILL.md) | Explore what you want and why, one question at a time, before planning: software or everyday projects. |
 | [`brief`](skills/brief/SKILL.md) | Session briefing loading project context, decisions, and deferred actions. |
 | [`dev`](skills/dev/SKILL.md) | Unified 7-stage feature lifecycle tracked in `docs/plans/<slug>.state.json`. |
 | [`evaluate-implementation`](skills/evaluate-implementation/SKILL.md) | Audit delivered code and diffs against specs/plans for wiring, tests, and fidelity. |
