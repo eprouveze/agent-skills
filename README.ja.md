@@ -26,7 +26,7 @@
 | --- | --- |
 | [`ai-native-check`](skills/ai-native-check/SKILL.md) | 4 段階・12 の質問からなる AI ネイティブ事前チェック。 |
 | [`auto-validate`](skills/auto-validate/SKILL.md) | ゲート先行ビルド：実装前に完了検証テストを書き、通るまでループ検証。 |
-| [`brainstorm`](skills/brainstorm/SKILL.md) | 実装前に要件と選択肢（HOW ではなく WHAT と WHY）を深掘り。 |
+| [`brainstorm`](skills/brainstorm/SKILL.md) | 始める前に「何を・なぜ」を一問ずつ深掘り。ソフトウェアにも日常のプロジェクトにも。 |
 | [`brief`](skills/brief/SKILL.md) | プロジェクトの状況・過去の決定事項・保留タスクをセッション開始時に把握。 |
 | [`dev`](skills/dev/SKILL.md) | `docs/plans/<slug>.state.json` で管理する 7 段階の統一開発ライフサイクル。 |
 | [`evaluate-implementation`](skills/evaluate-implementation/SKILL.md) | 実装コード・差分を仕様書と突き合わせ、配線・テスト・忠実度を検証。 |

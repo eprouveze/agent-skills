@@ -1,11 +1,11 @@
 ---
 name: brainstorm
-description: "Explore requirements and approaches (WHAT and WHY, not HOW) before planning. Use on '/brainstorm', 'let's think about', 'explore approaches', 'what should we build', or 'requirements for'."
+description: "Explore what you want and why, one question at a time, before planning: software or everyday projects (a remodel, a trip). Use on '/brainstorm', 'let's think about', 'explore approaches', 'what should we build', or 'requirements for'."
 allowed-tools: Read, Glob, Grep, Bash, Agent, AskUserQuestion, Write
 user-invocable: true
 effort: medium
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
   author: Emmanuel Prouveze
 ---
 
@@ -28,9 +28,18 @@ Do NOT use when:
 
 ### Phase 1: Assess Clarity
 
-Read the user's request. If requirements are already clear and specific, say so and suggest going directly to `/plan`. Do not force brainstorming when it is not needed.
+Read the user's request, then pick the track, without asking the user:
+
+- **Software project:** any request about building or changing software, even in an empty folder. Use the software track.
+- **Everyday project** (home, travel, family, event, purchase, writing), or any other request in a folder with no source code: use the everyday track in every phase below. Speak the user's language, in plain words. Never mention codebases, repositories, scouts, or `/plan`.
+
+If requirements are already clear and specific, say so and do not force brainstorming. Software track: suggest going directly to `/plan`. Everyday track: offer to start on the first concrete step.
 
 ### Phase 2: Lightweight Research
+
+**Everyday track:** read only the files in the current folder that matter to this project (`AGENTS.md`, past decisions, notes, quotes, plans, photos). If there are none, or if you cannot read files, skip this phase and go straight to the first question.
+
+**Software track:**
 
 Launch 2 parallel read-only scouts (in Claude Code: fast `Agent`; in Antigravity: `research` subagent or `agy -p "<prompt>" </dev/null`; in Codex: concise inline repo scan):
 
@@ -56,9 +65,13 @@ Guidelines:
 - Apply YAGNI — push back on unnecessary complexity
 - Track open questions explicitly
 
+**Everyday track:** your first reply is one short question, nothing else. Ask three to six questions in total (what they want to change, why now, budget, deadline, who else is concerned, what must not change), and stop early once it is clear. Only then propose the 2-3 approaches, and say which one you recommend and why.
+
 ### Phase 4: Capture
 
-Write the brainstorm document to `docs/brainstorms/YYYY-MM-DD-<topic>.md`:
+**Everyday track:** if the folder already has a decisions file (for example `memory/decisions.md` or `memoire/decisions.md`), append the decisions there with the date. Otherwise offer to save a short `brainstorm-<topic>.md` in the project folder. Keep four headings, in the user's language: what we are doing, why this approach, decisions, open questions. If you cannot write files, give the summary in the chat.
+
+**Software track:** write the brainstorm document to `docs/brainstorms/YYYY-MM-DD-<topic>.md`:
 
 ```markdown
 # Brainstorm: [Topic]
@@ -94,7 +107,9 @@ Write the brainstorm document to `docs/brainstorms/YYYY-MM-DD-<topic>.md`:
 
 ### Phase 5: Handoff
 
-Present next steps:
+**Everyday track:** name the single next step (for example, "measure the wall and send me the numbers"), then stop.
+
+**Software track:** present next steps:
 1. Review and refine the brainstorm
 2. Proceed to `/plan` (which carries forward this brainstorm)
 3. Ask more questions
@@ -114,6 +129,7 @@ When `/plan` runs, check for recent brainstorm documents in `docs/brainstorms/` 
 
 - **Brainstorming clear requirements:** If the user knows what they want, skip to `/plan`.
 - **Asking all questions upfront:** ONE question at a time.
+- **Developer talk on an everyday project:** someone remodeling a kitchen has no codebase and no `/plan`.
 - **Paraphrasing decisions:** Reference the brainstorm file directly instead of re-summarizing.
 - **Leaving open questions unresolved:** Flag them explicitly — they block planning.
 
