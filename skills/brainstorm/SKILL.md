@@ -28,12 +28,12 @@ Do NOT use when:
 
 ### Phase 1: Assess Clarity
 
-Read the user's request. If requirements are already clear and specific, say so and suggest going directly to `/plan`. Do not force brainstorming when it is not needed.
+Read the user's request, then pick the track, without asking the user:
 
-Then pick the track, without asking the user:
+- **Software project:** any request about building or changing software, even in an empty folder. Use the software track.
+- **Everyday project** (home, travel, family, event, purchase, writing), or any other request in a folder with no source code: use the everyday track in every phase below. Speak the user's language, in plain words. Never mention codebases, repositories, scouts, or `/plan`.
 
-- **Everyday project** (home, travel, family, event, purchase, writing), or a folder with no source code: use the everyday track in every phase below. Speak the user's language, in plain words. Never mention codebases, repositories, scouts, or `/plan`.
-- **Software project:** use the software track.
+If requirements are already clear and specific, say so and do not force brainstorming. Software track: suggest going directly to `/plan`. Everyday track: offer to start on the first concrete step.
 
 ### Phase 2: Lightweight Research
 
